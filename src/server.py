@@ -1,3 +1,4 @@
+from collections import OrderedDict
 import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context
 from flwr.serverapp import Grid, ServerApp
@@ -10,12 +11,13 @@ app = ServerApp()
 
 @app.main()
 def main(grid: Grid, context: Context) -> None:
-    fraction_train: float = context.run_config["fraction-train"]
-    num_rounds: int = context.run_config["num-server-rounds"]
-    lr: float = context.run_config["lr"]
+    fraction_train = float(context.run_config["fraction-train"])
+    num_rounds = int(context.run_config["num-server-rounds"])
+    lr = float(context.run_config["lr"])
 
     global_model = Net()
-    arrays = ArrayRecord(global_model.state_dict())
+    model_state = OrderedDict(global_model.state_dict())
+    arrays = ArrayRecord(model_state)
 
     strategy = FedAvg(fraction_train=fraction_train)
 
@@ -26,7 +28,6 @@ def main(grid: Grid, context: Context) -> None:
         num_rounds=num_rounds,
     )
 
-    # Save final model to disk
     print("\nSaving final model to disk...")
     state_dict = result.arrays.to_torch_state_dict()
     torch.save(state_dict, "final_model.pt")
