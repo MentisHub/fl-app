@@ -8,9 +8,9 @@ version = "0.1.0"
 license = "Apache-2.0"
 dependencies = [
     "flwr>=1.22.0",
-    "flwr-datasets[vision]>=0.5.0",
     "torch==2.7.1",
     "torchvision==0.22.1",
+    "datasets>=4.2.0",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -24,9 +24,9 @@ serverapp = "src.server:app"
 clientapp = "src.client:app"
 
 [tool.flwr.app.config]
-num-server-rounds = 3
+num-server-rounds = 5
 fraction-train = 0.5
-local-epochs = 1
+local-epochs = 10
 lr = 0.01
 
 [tool.flwr.federations.local-deployment]

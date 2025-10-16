@@ -1,10 +1,11 @@
 from collections import OrderedDict
+
 import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context
 from flwr.serverapp import Grid, ServerApp
 from flwr.serverapp.strategy import FedAvg
 
-from src.task import Net
+from src.models.cnn import CNNModel
 
 app = ServerApp()
 
@@ -15,7 +16,9 @@ def main(grid: Grid, context: Context) -> None:
     num_rounds = int(context.run_config["num-server-rounds"])
     lr = float(context.run_config["lr"])
 
-    global_model = Net()
+    model_wrapper = CNNModel(num_classes=10)
+    global_model = model_wrapper.build_model()
+
     model_state = OrderedDict(global_model.state_dict())
     arrays = ArrayRecord(model_state)
 
