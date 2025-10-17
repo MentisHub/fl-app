@@ -4,8 +4,10 @@ import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context
 from flwr.serverapp import Grid, ServerApp
 from flwr.serverapp.strategy import FedAvg
+from transformers import AutoTokenizer
 
-from src.models.cnn import CNNModel
+from src.models.bert_ner import BERTForNER
+from src.data_loaders.lener import LeNERDataset
 
 app = ServerApp()
 
@@ -16,7 +18,23 @@ def main(grid: Grid, context: Context) -> None:
     num_rounds = int(context.run_config["num-server-rounds"])
     lr = float(context.run_config["lr"])
 
-    model_wrapper = CNNModel(num_classes=10)
+    model_name = "neuralmind/bert-base-portuguese-cased"
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+    dataset = LeNERDataset(
+        tokenizer=tokenizer,
+        max_length=128,
+        batch_size=4,
+        train_test_split=0.2,
+        random_seed=42,
+    )
+
+    model_wrapper = BERTForNER(
+        model_name=model_name,
+        num_labels=dataset.num_labels,
+        label2id=dataset.label2id,
+        id2label=dataset.id2label,
+    )
     global_model = model_wrapper.build_model()
 
     model_state = OrderedDict(global_model.state_dict())
