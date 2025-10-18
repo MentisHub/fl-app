@@ -6,6 +6,8 @@ services:
       - --isolation
       - process
     ports:
+      - 9091:9091
+      - 9092:9092
       - 9093:9093
 
   superexec-serverapp:
@@ -25,7 +27,7 @@ services:
     command:
       - --insecure
       - --superlink
-      - superlink:9092
+      - 192.168.0.140:9092
       - --clientappio-api-address
       - 0.0.0.0:9094
       - --isolation
@@ -53,7 +55,7 @@ services:
     command:
       - --insecure
       - --superlink
-      - superlink:9092
+      - 192.168.0.140:9092
       - --clientappio-api-address
       - 0.0.0.0:9095
       - --isolation

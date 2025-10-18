@@ -67,9 +67,9 @@ class BERTForNER(BaseModel):
         metrics = {}
         if pred_labels and true_labels:
             metrics = {
-                "f1": f1_score(true_labels, pred_labels),
-                "precision": precision_score(true_labels, pred_labels),
-                "recall": recall_score(true_labels, pred_labels),
+                "f1": f1_score(true_labels, pred_labels, zero_division=0),
+                "precision": precision_score(true_labels, pred_labels, zero_division=0),
+                "recall": recall_score(true_labels, pred_labels, zero_division=0),
             }
 
         return metrics
@@ -209,11 +209,13 @@ class BERTForNER(BaseModel):
         metrics = {}
         f1 = 0.0
         if all_predictions and all_labels:
-            f1 = f1_score(all_labels, all_predictions)
+            f1 = f1_score(all_labels, all_predictions, zero_division=0)
             metrics = {
                 "f1": f1,
-                "precision": precision_score(all_labels, all_predictions),
-                "recall": recall_score(all_labels, all_predictions),
+                "precision": precision_score(
+                    all_labels, all_predictions, zero_division=0
+                ),
+                "recall": recall_score(all_labels, all_predictions, zero_division=0),
             }
 
         return EvaluationMetrics(
