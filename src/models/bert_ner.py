@@ -7,6 +7,9 @@ from transformers import AutoModelForTokenClassification
 from seqeval.metrics import f1_score, precision_score, recall_score
 
 from .base import BaseModel, TrainingMetrics, EvaluationMetrics
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class BERTForNER(BaseModel):
@@ -83,6 +86,7 @@ class BERTForNER(BaseModel):
         epochs: int = 1,
     ) -> TrainingMetrics:
         if self.model is None:
+            logger.debug("Building model for training")
             self.model = self.build_model()
 
         _ = self.model.to(self.device)
@@ -92,15 +96,18 @@ class BERTForNER(BaseModel):
         num_examples = 0
         all_metrics: dict[str, list[float]] = {}
 
-        print(f"[BERT] Starting training for {epochs} epoch(s) on device {self.device}")
+        logger.info(f"Starting training: {epochs} epoch(s) on {self.device}")
 
         for epoch in range(epochs):
-            print(f"[BERT] Epoch {epoch + 1}/{epochs}")
+            logger.info(f"Epoch {epoch + 1}/{epochs}")
             batch_count = 0
+            epoch_loss = 0.0
+
             for batch in train_loader:
                 batch_count += 1
                 if batch_count % 10 == 0:
-                    print(f"[BERT] Processing batch {batch_count}...")
+                    logger.debug(f"Processing batch {batch_count}/{len(train_loader)}")
+
                 input_ids = batch["input_ids"].to(self.device)
                 attention_mask = batch["attention_mask"].to(self.device)
                 labels = batch["labels"].to(self.device)
@@ -122,7 +129,9 @@ class BERTForNER(BaseModel):
                 optimizer.step()
 
                 batch_size = len(labels)
-                total_loss += loss.item() * batch_size
+                batch_loss = loss.item()
+                total_loss += batch_loss * batch_size
+                epoch_loss += batch_loss * batch_size
                 num_examples += batch_size
 
                 # Compute metrics
@@ -136,6 +145,16 @@ class BERTForNER(BaseModel):
                         all_metrics[key] = []
                     all_metrics[key].append(value)
 
+            # Log epoch summary
+            avg_epoch_loss = (
+                epoch_loss / len(train_loader.dataset)
+                if len(train_loader.dataset) > 0
+                else 0.0
+            )
+            logger.info(
+                f"Epoch {epoch + 1} completed - Average loss: {avg_epoch_loss:.4f}"
+            )
+
         avg_loss = total_loss / num_examples if num_examples > 0 else 0.0
 
         avg_metrics = {
@@ -143,10 +162,11 @@ class BERTForNER(BaseModel):
             for key, values in all_metrics.items()
         }
 
-        print(f"[BERT] Training finished! Processed {num_examples} examples")
-        print(f"[BERT] Average loss: {avg_loss:.4f}")
+        logger.info(f"Training finished - Processed {num_examples} examples")
+        logger.info(f"Final average loss: {avg_loss:.4f}")
         if avg_metrics:
-            print(f"[BERT] Metrics: {avg_metrics}")
+            for key, value in avg_metrics.items():
+                logger.info(f"{key}: {value:.4f}")
 
         return TrainingMetrics(
             loss=avg_loss,
@@ -161,6 +181,7 @@ class BERTForNER(BaseModel):
         criterion: nn.Module | None = None,
     ) -> EvaluationMetrics:
         if self.model is None:
+            logger.debug("Building model for evaluation")
             self.model = self.build_model()
 
         _ = self.model.to(self.device)
@@ -171,8 +192,16 @@ class BERTForNER(BaseModel):
         all_predictions = []
         all_labels = []
 
+        logger.info(f"Starting evaluation on {self.device}")
+        logger.debug(f"Evaluation batches: {len(eval_loader)}")
+
         with torch.no_grad():
+            batch_count = 0
             for batch in eval_loader:
+                batch_count += 1
+                if batch_count % 10 == 0:
+                    logger.debug(f"Evaluating batch {batch_count}/{len(eval_loader)}")
+
                 input_ids = batch["input_ids"].to(self.device)
                 attention_mask = batch["attention_mask"].to(self.device)
                 labels = batch["labels"].to(self.device)
@@ -209,14 +238,26 @@ class BERTForNER(BaseModel):
         metrics = {}
         f1 = 0.0
         if all_predictions and all_labels:
+            logger.debug("Calculating NER metrics with seqeval")
             f1 = f1_score(all_labels, all_predictions, zero_division=0)
+            precision = precision_score(all_labels, all_predictions, zero_division=0)
+            recall = recall_score(all_labels, all_predictions, zero_division=0)
+
             metrics = {
                 "f1": f1,
-                "precision": precision_score(
-                    all_labels, all_predictions, zero_division=0
-                ),
-                "recall": recall_score(all_labels, all_predictions, zero_division=0),
+                "precision": precision,
+                "recall": recall,
             }
+
+            logger.info(
+                f"Evaluation metrics - F1: {f1:.4f}, Precision: {precision:.4f}, Recall: {recall:.4f}"
+            )
+        else:
+            logger.warning("No valid predictions for metric calculation")
+
+        logger.info(
+            f"Evaluation finished - Loss: {avg_loss:.4f}, Examples: {num_examples}"
+        )
 
         return EvaluationMetrics(
             loss=avg_loss,

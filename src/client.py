@@ -8,7 +8,9 @@ from transformers import AutoTokenizer
 
 from src.data_loaders.lener import LeNERDataset
 from src.models.bert_ner import BERTForNER
+from src.utils.logger import setup_logger
 
+logger = setup_logger("FL.Client")
 app = ClientApp()
 
 
@@ -43,17 +45,23 @@ def train(msg: Message, context: Context):
     partition_id = int(context.node_config["partition-id"])
     num_partitions = int(context.node_config["num-partitions"])
 
-    print(f"\n[CLIENT {partition_id}] Preparing data...")
+    logger.info(
+        f"[Client {partition_id}] Preparing data partition {partition_id}/{num_partitions}"
+    )
     data_split = dataset.prepare_client_data(partition_id, num_partitions)
-    print(f"[CLIENT {partition_id}] Train size: {len(data_split.train)}")
-    print(f"[CLIENT {partition_id}] Validation size: {len(data_split.validation)}")
+    logger.info(f"[Client {partition_id}] Train samples: {len(data_split.train)}")
+    logger.info(
+        f"[Client {partition_id}] Validation samples: {len(data_split.validation)}"
+    )
 
     trainloader, _, _ = dataset.create_dataloaders(data_split, shuffle_train=True)
-    print(f"[CLIENT {partition_id}] Number of training batches: {len(trainloader)}")
+    logger.info(f"[Client {partition_id}] Training batches: {len(trainloader)}")
 
     local_epochs = int(context.run_config["local-epochs"])
     lr = float(msg.content["config"]["lr"])
-    print(f"[CLIENT {partition_id}] Training with lr={lr}, epochs={local_epochs}")
+    logger.info(
+        f"[Client {partition_id}] Hyperparameters: lr={lr}, epochs={local_epochs}"
+    )
 
     optimizer = torch.optim.AdamW(
         model_wrapper.model.parameters(),
@@ -61,12 +69,14 @@ def train(msg: Message, context: Context):
         weight_decay=0.01,
     )
 
-    print(f"[CLIENT {partition_id}] Starting training...")
+    logger.info(f"[Client {partition_id}] Starting local training...")
     metrics = model_wrapper.train_epoch(trainloader, optimizer, epochs=local_epochs)
-    print(f"[CLIENT {partition_id}] Training completed!")
-    print(f"[CLIENT {partition_id}] Loss: {metrics.loss:.4f}, Examples: {metrics.num_examples}")
+    logger.info(f"[Client {partition_id}] Training completed!")
+    logger.info(f"[Client {partition_id}] Loss: {metrics.loss:.4f}")
+    logger.info(f"[Client {partition_id}] Processed {metrics.num_examples} examples")
     if metrics.additional_metrics:
-        print(f"[CLIENT {partition_id}] Metrics: {metrics.additional_metrics}")
+        for key, value in metrics.additional_metrics.items():
+            logger.info(f"[Client {partition_id}] {key}: {value:.4f}")
 
     model_state = OrderedDict(model_wrapper.model.state_dict())
     model_record = ArrayRecord(model_state)
@@ -85,7 +95,13 @@ def train(msg: Message, context: Context):
 
 @app.evaluate()
 def evaluate(msg: Message, context: Context):
+    partition_id = int(context.node_config["partition-id"])
+    num_partitions = int(context.node_config["num-partitions"])
+
+    logger.info(f"[Client {partition_id}] Starting evaluation phase")
+
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    logger.debug(f"[Client {partition_id}] Using device: {device}")
 
     model_name = "neuralmind/bert-base-portuguese-cased"
     tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -106,18 +122,30 @@ def evaluate(msg: Message, context: Context):
         device=device,
     )
 
+    logger.debug(f"[Client {partition_id}] Loading global model state for evaluation")
     arrays = cast(ArrayRecord, msg.content["arrays"])
     state_dict: OrderedDict[str, torch.Tensor] = arrays.to_torch_state_dict()
     model_wrapper.model = model_wrapper.build_model()
-    model_wrapper.model.load_state_dict(state_dict)
+    _ = model_wrapper.model.load_state_dict(state_dict)
 
-    partition_id = int(context.node_config["partition-id"])
-    num_partitions = int(context.node_config["num-partitions"])
-
+    logger.info(f"[Client {partition_id}] Preparing validation data")
     data_split = dataset.prepare_client_data(partition_id, num_partitions)
     _, valloader, _ = dataset.create_dataloaders(data_split, shuffle_train=False)
+    logger.info(f"[Client {partition_id}] Validation batches: {len(valloader)}")
 
+    logger.info(f"[Client {partition_id}] Running evaluation...")
     eval_metrics = model_wrapper.evaluate(valloader)
+
+    logger.info(f"[Client {partition_id}] Evaluation completed!")
+    logger.info(f"[Client {partition_id}] Loss: {eval_metrics.loss:.4f}")
+    logger.info(f"[Client {partition_id}] Accuracy: {eval_metrics.accuracy:.4f}")
+    logger.info(
+        f"[Client {partition_id}] Evaluated {eval_metrics.num_examples} examples"
+    )
+
+    if eval_metrics.additional_metrics:
+        for key, value in eval_metrics.additional_metrics.items():
+            logger.info(f"[Client {partition_id}] {key}: {value:.4f}")
 
     response_metrics = {
         "eval_loss": eval_metrics.loss,
@@ -129,4 +157,6 @@ def evaluate(msg: Message, context: Context):
 
     metric_record = MetricRecord(response_metrics)
     content = RecordDict({"metrics": metric_record})
+
+    logger.info(f"[Client {partition_id}] Sending evaluation results to server")
     return Message(content=content, reply_to=msg)

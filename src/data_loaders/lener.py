@@ -5,6 +5,9 @@ from datasets import Dataset
 from transformers import PreTrainedTokenizer
 
 from .base import BaseDataset
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class LeNERDataset(BaseDataset):
@@ -63,23 +66,33 @@ class LeNERDataset(BaseDataset):
     @override
     def load_raw_data(self, partition_id: int, num_partitions: int) -> Dataset:
         if self._full_dataset is None:
-            print("Loading LeNER-BR dataset from GitHub...")
+            logger.info("Loading LeNER-BR dataset from GitHub...")
+            logger.debug(f"Fetching from: {self.TRAIN_URL}")
             train_data = self._parse_conll_file(self.TRAIN_URL)
             self._full_dataset = Dataset.from_dict(train_data)
-            print(f"Loaded {len(self._full_dataset)} training examples")
+            logger.info(f"Loaded {len(self._full_dataset)} training examples")
+        else:
+            logger.debug("Using cached dataset")
 
+        logger.debug(f"Creating partition {partition_id}/{num_partitions}")
         partitions = self.partition_dataset(self._full_dataset, num_partitions)
+        partition_size = len(partitions[partition_id])
+        logger.info(f"Partition {partition_id} contains {partition_size} examples")
         return partitions[partition_id]
 
     def load_test_data(self) -> Dataset:
-        print("Loading LeNER-BR test dataset...")
+        logger.info("Loading LeNER-BR test dataset...")
+        logger.debug(f"Fetching from: {self.TEST_URL}")
         test_data = self._parse_conll_file(self.TEST_URL)
         test_dataset = Dataset.from_dict(test_data)
-        print(f"Loaded {len(test_dataset)} test examples")
+        logger.info(f"Loaded {len(test_dataset)} test examples")
 
         return test_dataset
 
     def _prepare_dataset(self, dataset: Dataset) -> Dataset:
+        logger.debug(
+            f"Tokenizing {len(dataset)} examples (max_length={self._max_length})"
+        )
         processed = dataset.map(
             self.apply_transforms,
             batched=True,
@@ -87,13 +100,18 @@ class LeNERDataset(BaseDataset):
             desc="Tokenizing dataset",
         )
 
-        processed.set_format(type="torch", columns=["input_ids", "attention_mask", "labels"])
+        processed.set_format(
+            type="torch", columns=["input_ids", "attention_mask", "labels"]
+        )
+        logger.debug("Dataset tokenization completed")
         return processed
 
     def _parse_conll_file(self, url: str) -> dict[str, list]:
+        logger.debug(f"Downloading CoNLL file from URL")
         with urllib.request.urlopen(url) as response:
             content = response.read().decode("utf-8")
 
+        logger.debug("Parsing CoNLL format")
         tokens_list = []
         ner_tags_list = []
         current_tokens = []
@@ -124,6 +142,8 @@ class LeNERDataset(BaseDataset):
         if current_tokens:
             tokens_list.append(current_tokens)
             ner_tags_list.append(current_tags)
+
+        logger.debug(f"Parsed {len(tokens_list)} sentences from CoNLL file")
 
         return {
             "tokens": tokens_list,
