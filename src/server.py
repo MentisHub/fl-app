@@ -1,17 +1,29 @@
 from collections import OrderedDict
+import os
 
 import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context, MetricRecord, RecordDict
 from flwr.serverapp import Grid, ServerApp
 from flwr.serverapp.strategy import FedAvg
 from transformers import AutoTokenizer
+from prometheus_client import start_http_server
 
 from src.models.bert_ner import BERTForNER
 from src.data_loaders.lener import LeNERDataset
 from src.utils.logger import setup_logger
+from src.utils import metrics as prom_metrics
 
 logger = setup_logger("FL.Server")
 app = ServerApp()
+
+metrics_port = int(os.getenv("PROMETHEUS_PORT", "8000"))
+try:
+    start_http_server(port=metrics_port, addr="0.0.0.0")
+    logger.info(
+        f"Prometheus metrics endpoint started at http://0.0.0.0:{metrics_port}/metrics"
+    )
+except OSError as e:
+    logger.warning(f"Could not start metrics endpoint on port {metrics_port}: {e}")
 
 
 def weighted_average(
@@ -20,11 +32,11 @@ def weighted_average(
     logger.debug(f"Received {len(records)} records for aggregation")
     logger.debug(f"Weighting metric: {weighting_metric_name}")
 
+    prom_metrics.server_clients_participated.set(len(records))
+
     metrics_list = []
 
     for i, record in enumerate(records):
-        logger.debug(f"Processing record {i} (type: {type(record).__name__})")
-
         try:
             if hasattr(record, "metrics_records") and record.metrics_records:
                 logger.debug(
@@ -34,6 +46,7 @@ def weighted_average(
                     metrics_dict = dict(metric_record)
                     logger.debug(f"Metric key '{key}': {metrics_dict}")
                     num_examples = metrics_dict.get(weighting_metric_name, 0)
+
                     if num_examples > 0:
                         metrics_list.append((num_examples, metrics_dict))
                         logger.debug(f"Added {num_examples} examples from record {i}")
@@ -62,9 +75,31 @@ def weighted_average(
         )
         aggregated[key] = weighted_sum / total_examples
 
+    if "train_loss" in aggregated:
+        prom_metrics.server_aggregated_train_loss.set(aggregated["train_loss"])
+        prom_metrics.server_train_examples_total.inc(total_examples)
+
+    if "eval_loss" in aggregated:
+        prom_metrics.server_aggregated_eval_loss.set(aggregated["eval_loss"])
+        prom_metrics.server_eval_examples_total.inc(total_examples)
+
+    if "eval_acc" in aggregated:
+        prom_metrics.server_aggregated_eval_accuracy.set(aggregated["eval_acc"])
+
+    if "f1" in aggregated:
+        prom_metrics.server_aggregated_f1.set(aggregated["f1"])
+
+    if "precision" in aggregated:
+        prom_metrics.server_aggregated_precision.set(aggregated["precision"])
+
+    if "recall" in aggregated:
+        prom_metrics.server_aggregated_recall.set(aggregated["recall"])
+
     logger.info(f"Aggregation completed: {total_examples} total examples")
+
     for i, (num_ex, metrics) in enumerate(metrics_list):
         logger.info(f"  Client {i}: {num_ex} examples - {metrics}")
+
     logger.info(f"Aggregated metrics: {dict(aggregated)}")
 
     return aggregated
@@ -75,6 +110,9 @@ def main(grid: Grid, context: Context) -> None:
     fraction_train = float(context.run_config["fraction-train"])
     num_rounds = int(context.run_config["num-server-rounds"])
     lr = float(context.run_config["lr"])
+
+    prom_metrics.server_round_total.set(num_rounds)
+    logger.info(f"Federated Learning: {num_rounds} rounds planned")
 
     model_name = "neuralmind/bert-base-portuguese-cased"
     logger.info(f"Loading tokenizer: {model_name}")
@@ -107,6 +145,16 @@ def main(grid: Grid, context: Context) -> None:
         f"Model parameters: {total_params:,} total, {trainable_params:,} trainable"
     )
 
+    prom_metrics.server_model_parameters_total.set(total_params)
+    prom_metrics.server_model_parameters_trainable.set(trainable_params)
+    prom_metrics.server_model_info.info(
+        {
+            "model_name": model_name,
+            "num_labels": str(dataset.num_labels),
+            "max_length": "128",
+        }
+    )
+
     model_state = OrderedDict(global_model.state_dict())
     arrays = ArrayRecord(model_state)
 
@@ -116,12 +164,28 @@ def main(grid: Grid, context: Context) -> None:
         evaluate_metrics_aggr_fn=weighted_average,
     )
 
-    result = strategy.start(
-        grid=grid,
-        initial_arrays=arrays,
-        train_config=ConfigRecord({"lr": lr}),
-        num_rounds=num_rounds,
-    )
+    logger.info(f"Fraction of clients per round: {fraction_train}")
+
+    for round_num in range(1, num_rounds + 1):
+        prom_metrics.server_round_current.set(round_num)
+        logger.info(f"=== Round {round_num}/{num_rounds} ===")
+
+        with prom_metrics.MetricsTimer(prom_metrics.server_round_duration_seconds):
+            if round_num == 1:
+                result = strategy.start(
+                    grid=grid,
+                    initial_arrays=arrays,
+                    train_config=ConfigRecord({"lr": lr}),
+                    num_rounds=1,
+                )
+            else:
+                # Continue from previous result
+                result = strategy.start(
+                    grid=grid,
+                    initial_arrays=result.arrays,
+                    train_config=ConfigRecord({"lr": lr}),
+                    num_rounds=1,
+                )
 
     logger.info("Training completed! Saving final model...")
 

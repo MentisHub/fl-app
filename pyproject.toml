@@ -8,11 +8,12 @@ version = "0.1.0"
 license = "Apache-2.0"
 dependencies = [
     "flwr>=1.22.0",
-    "torch==2.7.1",
-    "torchvision==0.22.1",
+    "torch>=2.7.1",
+    "torchvision>=0.22.1",
     "datasets>=4.2.0",
     "transformers>=4.57.1",
     "seqeval>=1.2.2",
+    "prometheus-client>=0.23.1",
 ]
 
 [tool.hatch.build.targets.wheel]
