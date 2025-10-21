@@ -20,7 +20,7 @@ class ColoredFormatter(logging.Formatter):
         levelname = record.levelname
         if levelname in self.COLORS:
             record.levelname = (
-                f"{self.BOLD}{self.COLORS[levelname]}{levelname}{self.RESET}"
+                f"{self.COLORS[levelname]}{levelname}{self.RESET}"
             )
 
         result = super().format(record)
@@ -42,10 +42,10 @@ def setup_logger(
     console_handler.setLevel(log_level)
 
     if use_colors:
-        console_format = "%(levelname)-8s | %(name)s | %(message)s"
+        console_format = "%(levelname)-8s : %(name)s | %(message)s"
         console_formatter = ColoredFormatter(console_format)
     else:
-        console_format = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+        console_format = "%(asctime)s | %(levelname)-8s : %(name)s | %(message)s"
         console_formatter = logging.Formatter(console_format)
 
     console_handler.setFormatter(console_formatter)
@@ -56,7 +56,7 @@ def setup_logger(
         file_handler = logging.FileHandler(log_file)
         file_handler.setLevel(log_level)
 
-        file_format = "%(asctime)s | %(levelname)-8s | %(name)s | %(funcName)s:%(lineno)d | %(message)s"
+        file_format = "%(asctime)s | %(levelname)-8s : %(name)s | %(funcName)s:%(lineno)d | %(message)s"
         file_formatter = logging.Formatter(file_format)
         file_handler.setFormatter(file_formatter)
         logger.addHandler(file_handler)

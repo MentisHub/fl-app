@@ -1,5 +1,6 @@
 from collections import OrderedDict
 import os
+import signal
 
 import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context, MetricRecord, RecordDict
@@ -18,7 +19,7 @@ app = ServerApp()
 
 metrics_port = int(os.getenv("PROMETHEUS_PORT", "8000"))
 try:
-    start_http_server(port=metrics_port, addr="0.0.0.0")
+    _ = start_http_server(port=metrics_port, addr="0.0.0.0")
     logger.info(
         f"Prometheus metrics endpoint started at http://0.0.0.0:{metrics_port}/metrics"
     )
@@ -145,16 +146,6 @@ def main(grid: Grid, context: Context) -> None:
         f"Model parameters: {total_params:,} total, {trainable_params:,} trainable"
     )
 
-    prom_metrics.server_model_parameters_total.set(total_params)
-    prom_metrics.server_model_parameters_trainable.set(trainable_params)
-    prom_metrics.server_model_info.info(
-        {
-            "model_name": model_name,
-            "num_labels": str(dataset.num_labels),
-            "max_length": "128",
-        }
-    )
-
     model_state = OrderedDict(global_model.state_dict())
     arrays = ArrayRecord(model_state)
 
@@ -193,4 +184,5 @@ def main(grid: Grid, context: Context) -> None:
     model_path = "final_model.pt"
     torch.save(state_dict, model_path)
     logger.info(f"Model saved to: {model_path}")
-    logger.info("Server shutdown complete")
+
+    signal.pause()

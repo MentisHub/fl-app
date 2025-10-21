@@ -20,7 +20,9 @@ services:
       - --appio-api-address
       - superlink:9091
     ports:
-      - 8000:8000
+      - 8080:8080
+    environment:
+      - PROMETHEUS_PORT=8080
     depends_on:
       - superlink
 
@@ -29,7 +31,7 @@ services:
     command:
       - --insecure
       - --superlink
-      - 192.168.0.140:9092
+      - superlink:9092
       - --clientappio-api-address
       - 0.0.0.0:9094
       - --isolation
@@ -49,9 +51,9 @@ services:
       - --appio-api-address
       - supernode-1:9094
     ports:
-      - 8001:8001
+      - 8081:8081
     environment:
-      - PROMETHEUS_PORT=8001
+      - PROMETHEUS_PORT=8081
     stop_signal: SIGINT
     depends_on:
       - supernode-1
@@ -61,7 +63,7 @@ services:
     command:
       - --insecure
       - --superlink
-      - 192.168.0.140:9092
+      - superlink:9092
       - --clientappio-api-address
       - 0.0.0.0:9095
       - --isolation
@@ -81,9 +83,9 @@ services:
       - --appio-api-address
       - supernode-2:9095
     ports:
-      - 8002:8002
+      - 8082:8082
     environment:
-      - PROMETHEUS_PORT=8002
+      - PROMETHEUS_PORT=8082
     stop_signal: SIGINT
     depends_on:
       - supernode-2

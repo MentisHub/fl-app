@@ -1,4 +1,4 @@
-from prometheus_client import Counter, Gauge, Histogram, Info
+from prometheus_client import Counter, Gauge, Histogram
 from functools import wraps
 import time
 from typing import Callable, Any
@@ -17,14 +17,15 @@ server_round_total = Gauge(
     "Total number of rounds configured",
 )
 
-server_clients_expected = Gauge(
-    "fl_server_clients_expected",
-    "Number of clients expected to participate in current round",
-)
-
 server_clients_participated = Gauge(
     "fl_server_clients_participated",
     "Number of clients that participated in current round",
+)
+
+server_round_duration_seconds = Histogram(
+    "fl_server_round_duration_seconds",
+    "Total duration of a federated learning round",
+    buckets=[10.0, 30.0, 60.0, 120.0, 300.0, 600.0, 1200.0, 1800.0],
 )
 
 server_aggregated_train_loss = Gauge(
@@ -67,45 +68,6 @@ server_eval_examples_total = Counter(
     "Total number of evaluation examples processed across all rounds",
 )
 
-server_aggregation_duration_seconds = Histogram(
-    "fl_server_aggregation_duration_seconds",
-    "Time taken to aggregate client models",
-    buckets=[0.1, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0],
-)
-
-server_round_duration_seconds = Histogram(
-    "fl_server_round_duration_seconds",
-    "Total duration of a federated learning round",
-    buckets=[10.0, 30.0, 60.0, 120.0, 300.0, 600.0, 1200.0, 1800.0],
-)
-
-server_model_info = Info(
-    "fl_server_model",
-    "Information about the global model",
-)
-
-server_model_parameters_total = Gauge(
-    "fl_server_model_parameters_total",
-    "Total number of model parameters",
-)
-
-server_model_parameters_trainable = Gauge(
-    "fl_server_model_parameters_trainable",
-    "Number of trainable model parameters",
-)
-
-client_info = Info(
-    "fl_client_info",
-    "Information about the federated learning client",
-    ["client_id"],
-)
-
-client_training_progress_percent = Gauge(
-    "fl_client_training_progress_percent",
-    "Training progress percentage for current epoch",
-    ["client_id", "phase"],  # phase: train or eval
-)
-
 client_current_epoch = Gauge(
     "fl_client_current_epoch",
     "Current epoch being processed by the client",
@@ -130,7 +92,6 @@ client_total_batches = Gauge(
     ["client_id", "phase"],
 )
 
-# Training metrics
 client_train_loss = Gauge(
     "fl_client_train_loss",
     "Training loss for the client",
@@ -216,18 +177,6 @@ client_batch_duration_seconds = Histogram(
     "Time taken to process a single batch",
     ["client_id", "phase"],
     buckets=[0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0],
-)
-
-client_learning_rate = Gauge(
-    "fl_client_learning_rate",
-    "Current learning rate",
-    ["client_id"],
-)
-
-client_batch_size = Gauge(
-    "fl_client_batch_size",
-    "Batch size used for training",
-    ["client_id"],
 )
 
 
