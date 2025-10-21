@@ -28,8 +28,10 @@ class CIFAR10Dataset(BaseDataset):
     def load_raw_data(self, partition_id: int, num_partitions: int) -> Dataset:
         if self._full_dataset is None:
             dataset_dict = load_dataset("uoft-cs/cifar10", split="train")
+            assert isinstance(dataset_dict, Dataset), "Expected Dataset from load_dataset"
             self._full_dataset = dataset_dict
 
+        assert self._full_dataset is not None, "Dataset should be loaded"
         partitions = self.partition_dataset(self._full_dataset, num_partitions)
         return partitions[partition_id]
 
