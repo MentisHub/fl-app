@@ -92,19 +92,19 @@ class BaseDataset(ABC):
         shuffle_train: bool = True,
     ) -> tuple[DataLoader[Any], DataLoader[Any], DataLoader[Any]]:
         train_loader = DataLoader(
-            dataset_split.train,
+            dataset_split.train,  # type: ignore[arg-type]
             batch_size=self.batch_size,
             shuffle=shuffle_train,
         )
 
         val_loader = DataLoader(
-            dataset_split.validation,
+            dataset_split.validation,  # type: ignore[arg-type]
             batch_size=self.batch_size,
             shuffle=False,
         )
 
         test_loader = DataLoader(
-            dataset_split.test,
+            dataset_split.test,  # type: ignore[arg-type]
             batch_size=self.batch_size,
             shuffle=False,
         )

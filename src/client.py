@@ -13,6 +13,8 @@ from src.data_loaders.lener import LeNERDataset
 from src.models.bert_ner import BERTForNER
 from src.utils.logger import setup_logger
 from src.utils import metrics as prom_metrics
+from src.utils.helpers import config_to_float
+
 
 logger = setup_logger("FL.Client")
 app = ClientApp()
@@ -53,7 +55,7 @@ def train(msg: Message, context: Context):
         label2id=dataset.label2id,
         id2label=dataset.id2label,
         device=device,
-        client_id=node_id,
+        node_id=node_id,
     )
 
     arrays = cast(ArrayRecord, msg.content["arrays"])
@@ -74,18 +76,15 @@ def train(msg: Message, context: Context):
     )
 
     logger.info(f"[Client {node_id}] Train samples: {train_samples}")
-    logger.info(
-        f"[Client {node_id}] Validation samples: {len(data_split.validation)}"
-    )
+    logger.info(f"[Client {node_id}] Validation samples: {len(data_split.validation)}")
 
     trainloader, _, _ = dataset.create_dataloaders(data_split, shuffle_train=True)
 
     local_epochs = int(context.run_config["local-epochs"])
-    lr = float(msg.content["config"]["lr"])
+    lr_value = msg.content["config"]["lr"]
+    lr = config_to_float(lr_value) if not isinstance(lr_value, ArrayRecord) else 5e-5  # type: ignore[arg-type]
 
-    logger.info(
-        f"[Client {node_id}] Hyperparameters: lr={lr}, epochs={local_epochs}"
-    )
+    logger.info(f"[Client {node_id}] Hyperparameters: lr={lr}, epochs={local_epochs}")
 
     optimizer = torch.optim.AdamW(
         model_wrapper.model.parameters(),
@@ -168,7 +167,7 @@ def evaluate(msg: Message, context: Context):
         label2id=dataset.label2id,
         id2label=dataset.id2label,
         device=device,
-        client_id=node_id,
+        node_id=node_id,
     )
 
     logger.debug(f"[Client {node_id}] Loading global model state for evaluation")

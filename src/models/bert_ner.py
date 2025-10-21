@@ -19,13 +19,13 @@ class BERTForNER(BaseModel):
     num_labels: int
     label2id: dict[str, int]
     id2label: dict[int, str]
-    client_id: str
+    node_id: str
 
     def __init__(
         self,
         model_name: str,
         num_labels: int,
-        client_id: str,
+        node_id: str,
         label2id: dict[str, int],
         id2label: dict[int, str],
         device: str | None = None,
@@ -33,9 +33,9 @@ class BERTForNER(BaseModel):
         super().__init__(device=device)
         self.model_name = model_name
         self.num_labels = num_labels
+        self.node_id = node_id
         self.label2id = label2id
         self.id2label = id2label
-        self.client_id = client_id
 
     @override
     def build_model(self) -> nn.Module:
@@ -65,19 +65,23 @@ class BERTForNER(BaseModel):
             true_seq = []
             for p, t in zip(pred, true):
                 if t != -100:  # Ignore special tokens and padding
-                    pred_seq.append(self.id2label[p.item()])
-                    true_seq.append(self.id2label[t.item()])
+                    pred_seq.append(self.id2label[int(p.item())])
+                    true_seq.append(self.id2label[int(t.item())])
 
             if pred_seq:  # Only add non-empty sequences
                 pred_labels.append(pred_seq)
                 true_labels.append(true_seq)
 
-        metrics = {}
+        metrics: dict[str, float] = {}
         if pred_labels and true_labels:
+            f1_val = f1_score(true_labels, pred_labels, average='micro', zero_division="0")
+            precision_val = precision_score(true_labels, pred_labels, average='micro', zero_division="0")
+            recall_val = recall_score(true_labels, pred_labels, average='micro', zero_division="0")
+
             metrics = {
-                "f1": f1_score(true_labels, pred_labels, zero_division=0),
-                "precision": precision_score(true_labels, pred_labels, zero_division=0),
-                "recall": recall_score(true_labels, pred_labels, zero_division=0),
+                "f1": float(f1_val) if not isinstance(f1_val, list) else float(f1_val[0]) if f1_val else 0.0,
+                "precision": float(precision_val) if not isinstance(precision_val, list) else float(precision_val[0]) if precision_val else 0.0,
+                "recall": float(recall_val) if not isinstance(recall_val, list) else float(recall_val[0]) if recall_val else 0.0,
             }
 
         return metrics
@@ -103,11 +107,11 @@ class BERTForNER(BaseModel):
 
         logger.info(f"Starting training: {epochs} epoch(s) on {self.device}")
 
-        prom_metrics.client_total_epochs.labels(client_id=self.client_id).set(
+        prom_metrics.client_total_epochs.labels(client_id=self.node_id).set(
             epochs
         )
         prom_metrics.client_total_batches.labels(
-            client_id=self.client_id, phase="train"
+            client_id=self.node_id, phase="train"
         ).set(len(train_loader))
 
         for epoch in range(epochs):
@@ -115,7 +119,7 @@ class BERTForNER(BaseModel):
             batch_count = 0
             epoch_loss = 0.0
 
-            prom_metrics.client_current_epoch.labels(client_id=self.client_id).set(
+            prom_metrics.client_current_epoch.labels(client_id=self.node_id).set(
                 epoch + 1
             )
 
@@ -123,7 +127,7 @@ class BERTForNER(BaseModel):
                 batch_count += 1
 
                 prom_metrics.client_current_batch.labels(
-                    client_id=self.client_id, phase="train"
+                    client_id=self.node_id, phase="train"
                 ).set(batch_count)
 
                 if batch_count % 10 == 0:
@@ -168,13 +172,12 @@ class BERTForNER(BaseModel):
 
                 batch_duration = time.time() - batch_start_time
                 prom_metrics.client_batch_duration_seconds.labels(
-                    client_id=self.client_id, phase="train"
+                    client_id=self.node_id, phase="train"
                 ).observe(batch_duration)
 
-            # Log epoch summary
             avg_epoch_loss = (
-                epoch_loss / len(train_loader.dataset)
-                if len(train_loader.dataset) > 0
+                epoch_loss / len(train_loader.dataset) # type: ignore[arg-type]
+                if len(train_loader.dataset) > 0 # type: ignore[arg-type]
                 else 0.0
             )
             logger.info(
@@ -222,7 +225,7 @@ class BERTForNER(BaseModel):
         logger.debug(f"Evaluation batches: {len(eval_loader)}")
 
         prom_metrics.client_total_batches.labels(
-            client_id=self.client_id, phase="eval"
+            client_id=self.node_id, phase="eval"
         ).set(len(eval_loader))
 
         with torch.no_grad():
@@ -231,7 +234,7 @@ class BERTForNER(BaseModel):
                 batch_count += 1
 
                 prom_metrics.client_current_batch.labels(
-                    client_id=self.client_id, phase="eval"
+                    client_id=self.node_id, phase="eval"
                 ).set(batch_count)
 
                 if batch_count % 10 == 0:
@@ -261,8 +264,8 @@ class BERTForNER(BaseModel):
                     true_seq = []
                     for p, t in zip(pred, true):
                         if t != -100:
-                            pred_seq.append(self.id2label[p.item()])
-                            true_seq.append(self.id2label[t.item()])
+                            pred_seq.append(self.id2label[int(p.item())])
+                            true_seq.append(self.id2label[int(t.item())])
 
                     if pred_seq:
                         all_predictions.append(pred_seq)
@@ -270,19 +273,24 @@ class BERTForNER(BaseModel):
 
                 batch_duration = time.time() - batch_start_time
                 prom_metrics.client_batch_duration_seconds.labels(
-                    client_id=self.client_id, phase="eval"
+                    client_id=self.node_id, phase="eval"
                 ).observe(batch_duration)
 
         avg_loss = total_loss / num_examples if num_examples > 0 else 0.0
 
         # Calculate metrics using seqeval
-        metrics = {}
+        metrics: dict[str, float] = {}
         f1 = 0.0
         if all_predictions and all_labels:
             logger.debug("Calculating NER metrics with seqeval")
-            f1 = f1_score(all_labels, all_predictions, zero_division=0)
-            precision = precision_score(all_labels, all_predictions, zero_division=0)
-            recall = recall_score(all_labels, all_predictions, zero_division=0)
+
+            f1_val = f1_score(all_labels, all_predictions, average='micro', zero_division="0")
+            precision_val = precision_score(all_labels, all_predictions, average='micro', zero_division="0")
+            recall_val = recall_score(all_labels, all_predictions, average='micro', zero_division="0")
+
+            f1 = float(f1_val) if not isinstance(f1_val, list) else float(f1_val[0]) if f1_val else 0.0
+            precision = float(precision_val) if not isinstance(precision_val, list) else float(precision_val[0]) if precision_val else 0.0
+            recall = float(recall_val) if not isinstance(recall_val, list) else float(recall_val[0]) if recall_val else 0.0
 
             metrics = {
                 "f1": f1,
@@ -304,5 +312,5 @@ class BERTForNER(BaseModel):
             loss=avg_loss,
             accuracy=f1,
             num_examples=num_examples,
-            additional_metrics=metrics,
+            additional_metrics=metrics if metrics else None,
         )

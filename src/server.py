@@ -4,6 +4,7 @@ import signal
 
 import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context, MetricRecord, RecordDict
+from flwr.common.typing import MetricRecordValues
 from flwr.serverapp import Grid, ServerApp
 from flwr.serverapp.strategy import FedAvg
 from transformers import AutoTokenizer
@@ -13,6 +14,9 @@ from src.models.bert_ner import BERTForNER
 from src.data_loaders.lener import LeNERDataset
 from src.utils.logger import setup_logger
 from src.utils import metrics as prom_metrics
+from src.utils.helpers import get_float_metric, metric_to_float
+
+MetricDict = dict[str, MetricRecordValues]
 
 logger = setup_logger("FL.Server")
 app = ServerApp()
@@ -35,7 +39,7 @@ def weighted_average(
 
     prom_metrics.server_clients_participated.set(len(records))
 
-    metrics_list = []
+    metrics_list: list[tuple[float, MetricDict]] = []
 
     for i, record in enumerate(records):
         try:
@@ -44,9 +48,10 @@ def weighted_average(
                     f"Record {i} contains {len(record.metrics_records)} metric records"
                 )
                 for key, metric_record in record.metrics_records.items():
-                    metrics_dict = dict(metric_record)
+                    metrics_dict: MetricDict = dict(metric_record)  # type: ignore[assignment]
                     logger.debug(f"Metric key '{key}': {metrics_dict}")
-                    num_examples = metrics_dict.get(weighting_metric_name, 0)
+                    num_examples_raw = metrics_dict.get(weighting_metric_name, 0)
+                    num_examples = metric_to_float(num_examples_raw)
 
                     if num_examples > 0:
                         metrics_list.append((num_examples, metrics_dict))
@@ -62,7 +67,7 @@ def weighted_average(
         logger.warning("No examples found for aggregation! Returning empty metrics.")
         return MetricRecord({})
 
-    all_keys = set()
+    all_keys: set[str] = set()
     for _, metric_dict in metrics_list:
         all_keys.update(metric_dict.keys())
 
@@ -70,31 +75,42 @@ def weighted_average(
 
     aggregated = MetricRecord()
     for key in all_keys:
-        weighted_sum = sum(
-            num_examples * metric_dict.get(key, 0.0)
-            for num_examples, metric_dict in metrics_list
-        )
+        weighted_sum = 0.0
+        for num_examples, metric_dict in metrics_list:
+            metric_value_raw = metric_dict.get(key, 0.0)
+            metric_value = metric_to_float(metric_value_raw)
+            weighted_sum += num_examples * metric_value
         aggregated[key] = weighted_sum / total_examples
 
     if "train_loss" in aggregated:
-        prom_metrics.server_aggregated_train_loss.set(aggregated["train_loss"])
+        prom_metrics.server_aggregated_train_loss.set(
+            get_float_metric(aggregated, "train_loss")
+        )
         prom_metrics.server_train_examples_total.inc(total_examples)
 
     if "eval_loss" in aggregated:
-        prom_metrics.server_aggregated_eval_loss.set(aggregated["eval_loss"])
+        prom_metrics.server_aggregated_eval_loss.set(
+            get_float_metric(aggregated, "eval_loss")
+        )
         prom_metrics.server_eval_examples_total.inc(total_examples)
 
     if "eval_acc" in aggregated:
-        prom_metrics.server_aggregated_eval_accuracy.set(aggregated["eval_acc"])
+        prom_metrics.server_aggregated_eval_accuracy.set(
+            get_float_metric(aggregated, "eval_acc")
+        )
 
     if "f1" in aggregated:
-        prom_metrics.server_aggregated_f1.set(aggregated["f1"])
+        prom_metrics.server_aggregated_f1.set(get_float_metric(aggregated, "f1"))
 
     if "precision" in aggregated:
-        prom_metrics.server_aggregated_precision.set(aggregated["precision"])
+        prom_metrics.server_aggregated_precision.set(
+            get_float_metric(aggregated, "precision")
+        )
 
     if "recall" in aggregated:
-        prom_metrics.server_aggregated_recall.set(aggregated["recall"])
+        prom_metrics.server_aggregated_recall.set(
+            get_float_metric(aggregated, "recall")
+        )
 
     logger.info(f"Aggregation completed: {total_examples} total examples")
 
@@ -111,17 +127,18 @@ def main(grid: Grid, context: Context) -> None:
     fraction_train = float(context.run_config["fraction-train"])
     num_rounds = int(context.run_config["num-server-rounds"])
     lr = float(context.run_config["lr"])
+    node_id = str(context.run_config["node-id"])
 
     prom_metrics.server_round_total.set(num_rounds)
     logger.info(f"Federated Learning: {num_rounds} rounds planned")
 
     model_name = "neuralmind/bert-base-portuguese-cased"
     logger.info(f"Loading tokenizer: {model_name}")
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    tokenizer = AutoTokenizer.from_pretrained(model_name)  # type: ignore[arg-type]
 
     logger.info("Initializing LeNER-BR dataset")
     dataset = LeNERDataset(
-        tokenizer=tokenizer,
+        tokenizer=tokenizer,  # type: ignore[arg-type]
         max_length=128,
         batch_size=4,
         train_test_split=0.2,
@@ -133,6 +150,7 @@ def main(grid: Grid, context: Context) -> None:
     model_wrapper = BERTForNER(
         model_name=model_name,
         num_labels=dataset.num_labels,
+        node_id=node_id,
         label2id=dataset.label2id,
         id2label=dataset.id2label,
     )
@@ -157,6 +175,7 @@ def main(grid: Grid, context: Context) -> None:
 
     logger.info(f"Fraction of clients per round: {fraction_train}")
 
+    result = None
     for round_num in range(1, num_rounds + 1):
         prom_metrics.server_round_current.set(round_num)
         logger.info(f"=== Round {round_num}/{num_rounds} ===")
@@ -171,6 +190,7 @@ def main(grid: Grid, context: Context) -> None:
                 )
             else:
                 # Continue from previous result
+                assert result is not None, "Result should be defined after first round"
                 result = strategy.start(
                     grid=grid,
                     initial_arrays=result.arrays,
@@ -180,6 +200,7 @@ def main(grid: Grid, context: Context) -> None:
 
     logger.info("Training completed! Saving final model...")
 
+    assert result is not None, "Result should be defined after training rounds"
     state_dict = result.arrays.to_torch_state_dict()
     model_path = "final_model.pt"
     torch.save(state_dict, model_path)

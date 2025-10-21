@@ -35,3 +35,10 @@ lr = 5e-5
 [tool.flwr.federations.local-deployment]
 address = "0.0.0.0:9093"
 insecure = true
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+reportUnknownVariableType = false
+reportUnknownMemberType = false
+reportUnknownArgumentType = false
