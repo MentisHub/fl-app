@@ -88,7 +88,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_server_round_current{job=\"flower_server\"}",
+          "expr": "fl_server_round_current{job=\"flower_server\"} / fl_server_round_total{job=\"flower_server\"}",
           "legendFormat": "Round Progress",
           "range": true,
           "refId": "A"
@@ -127,8 +127,8 @@
               }
             ]
           },
-          "unit": "none",
-          "decimals": 0
+          "unit": "percentunit",
+          "decimals": 1
         },
         "overrides": [
           {
@@ -146,7 +146,7 @@
         ]
       },
       "gridPos": {
-        "h": 6,
+        "h": 8,
         "w": 24,
         "x": 0,
         "y": 4
@@ -163,12 +163,13 @@
         "orientation": "horizontal",
         "displayMode": "lcd",
         "minVizWidth": 0,
-        "minVizHeight": 20,
+        "minVizHeight": 10,
         "showUnfilled": true,
         "valueMode": "text",
-        "namePlacement": "left",
+        "namePlacement": "auto",
         "text": {
-          "valueSize": 38
+          "titleSize": 12,
+          "valueSize": 14
         }
       },
       "pluginVersion": "11.0.0",
@@ -179,7 +180,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_current_epoch{job=\"flower_clients\"}",
+          "expr": "fl_client_current_epoch{job=\"flower_clients\"} / ignoring(instance,component,role) fl_client_total_epochs{job=\"flower_clients\"}",
           "legendFormat": "Client {{client_id}}",
           "range": true,
           "refId": "A"
@@ -218,16 +219,16 @@
               }
             ]
           },
-          "unit": "none",
-          "decimals": 0
+          "unit": "percentunit",
+          "decimals": 1
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 6,
+        "h": 8,
         "w": 24,
         "x": 0,
-        "y": 10
+        "y": 12
       },
       "id": 6,
       "options": {
@@ -241,12 +242,13 @@
         "orientation": "horizontal",
         "displayMode": "lcd",
         "minVizWidth": 0,
-        "minVizHeight": 20,
+        "minVizHeight": 10,
         "showUnfilled": true,
         "valueMode": "text",
-        "namePlacement": "left",
+        "namePlacement": "auto",
         "text": {
-          "valueSize": 38
+          "titleSize": 12,
+          "valueSize": 14
         }
       },
       "pluginVersion": "11.0.0",
@@ -257,7 +259,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_current_batch{job=\"flower_clients\",phase=\"train\"}",
+          "expr": "fl_client_current_batch{job=\"flower_clients\",phase=\"train\"} / ignoring(instance,component,role) fl_client_total_batches{job=\"flower_clients\",phase=\"train\"}",
           "legendFormat": "Client {{client_id}}",
           "range": true,
           "refId": "A"
@@ -325,7 +327,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 20
       },
       "id": 7,
       "options": {
@@ -430,7 +432,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 20
       },
       "id": 8,
       "options": {
@@ -555,7 +557,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 24
+        "y": 28
       },
       "id": 9,
       "options": {
@@ -660,7 +662,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 24
+        "y": 28
       },
       "id": 10,
       "options": {
