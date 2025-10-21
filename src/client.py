@@ -83,6 +83,11 @@ def train(msg: Message, context: Context):
     local_epochs = int(context.run_config["local-epochs"])
     lr_value = msg.content["config"]["lr"]
     lr = config_to_float(lr_value) if not isinstance(lr_value, ArrayRecord) else 5e-5  # type: ignore[arg-type]
+    
+    max_batches = None
+    if "max-batches" in context.run_config:
+        max_batches = int(context.run_config["max-batches"])
+        logger.info(f"[Client {node_id}] Max batches limit: {max_batches}")
 
     logger.info(f"[Client {node_id}] Hyperparameters: lr={lr}, epochs={local_epochs}")
 
@@ -93,7 +98,7 @@ def train(msg: Message, context: Context):
     )
 
     logger.info(f"[Client {node_id}] Starting local training...")
-    metrics = model_wrapper.train_epoch(trainloader, optimizer, epochs=local_epochs)
+    metrics = model_wrapper.train_epoch(trainloader, optimizer, epochs=local_epochs, max_batches=max_batches)
 
     train_duration = time.time() - start_time
     prom_metrics.client_train_duration_seconds.labels(client_id=node_id).observe(

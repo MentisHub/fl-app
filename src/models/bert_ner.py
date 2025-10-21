@@ -93,6 +93,7 @@ class BERTForNER(BaseModel):
         optimizer: torch.optim.Optimizer,
         criterion: nn.Module | None = None,
         epochs: int = 1,
+        max_batches: int | None = None,
     ) -> TrainingMetrics:
         if self.model is None:
             logger.debug("Building model for training")
@@ -110,9 +111,11 @@ class BERTForNER(BaseModel):
         prom_metrics.client_total_epochs.labels(client_id=self.node_id).set(
             epochs
         )
+        
+        total_batches = max_batches if max_batches else len(train_loader)
         prom_metrics.client_total_batches.labels(
             client_id=self.node_id, phase="train"
-        ).set(len(train_loader))
+        ).set(total_batches)
 
         for epoch in range(epochs):
             logger.info(f"Epoch {epoch + 1}/{epochs}")
@@ -129,6 +132,10 @@ class BERTForNER(BaseModel):
                 prom_metrics.client_current_batch.labels(
                     client_id=self.node_id, phase="train"
                 ).set(batch_count)
+                
+                if max_batches and batch_count >= max_batches:
+                    logger.info(f"Reached max_batches limit: {max_batches}")
+                    break
 
                 if batch_count % 10 == 0:
                     logger.debug(f"Processing batch {batch_count}/{len(train_loader)}")
