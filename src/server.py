@@ -127,7 +127,6 @@ def main(grid: Grid, context: Context) -> None:
     fraction_train = float(context.run_config["fraction-train"])
     num_rounds = int(context.run_config["num-server-rounds"])
     lr = float(context.run_config["lr"])
-    node_id = str(context.run_config["node-id"])
 
     prom_metrics.server_round_total.set(num_rounds)
     logger.info(f"Federated Learning: {num_rounds} rounds planned")
@@ -150,7 +149,7 @@ def main(grid: Grid, context: Context) -> None:
     model_wrapper = BERTForNER(
         model_name=model_name,
         num_labels=dataset.num_labels,
-        node_id=node_id,
+        node_id="server",
         label2id=dataset.label2id,
         id2label=dataset.id2label,
     )
