@@ -51,8 +51,8 @@
               }
             ]
           },
-          "unit": "none",
-          "decimals": 0
+          "unit": "percentunit",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -88,8 +88,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_server_round_current{job=\"flower_server\"} / fl_server_round_total{job=\"flower_server\"}",
-          "legendFormat": "Round Progress",
+          "expr": "fl_server_round_current{job=\"flower_server\",run_id=~\"$run_id\"} / fl_server_round_total{job=\"flower_server\",run_id=~\"$run_id\"}",
+          "legendFormat": "Run {{run_id}} - Round Progress",
           "range": true,
           "refId": "A"
         }
@@ -180,7 +180,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_current_epoch{job=\"flower_clients\"} / ignoring(instance,component,role) fl_client_total_epochs{job=\"flower_clients\"}",
+          "expr": "fl_client_current_epoch{job=\"flower_clients\",run_id=~\"$run_id\"} / ignoring(instance,component,role) fl_client_total_epochs{job=\"flower_clients\",run_id=~\"$run_id\"}",
           "legendFormat": "Client {{client_id}}",
           "range": true,
           "refId": "A"
@@ -200,7 +200,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "max": 783,
+          "max": 1,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
@@ -259,7 +259,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_current_batch{job=\"flower_clients\",phase=\"train\"} / ignoring(instance,component,role) fl_client_total_batches{job=\"flower_clients\",phase=\"train\"}",
+          "expr": "fl_client_current_batch{job=\"flower_clients\",run_id=~\"$run_id\",phase=\"train\"} / ignoring(instance,component,role) fl_client_total_batches{job=\"flower_clients\",run_id=~\"$run_id\",phase=\"train\"}",
           "legendFormat": "Client {{client_id}}",
           "range": true,
           "refId": "A"
@@ -294,7 +294,7 @@
               "legend": false
             },
             "insertNulls": false,
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
@@ -351,8 +351,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_server_aggregated_train_loss{job=\"flower_server\"}",
-          "legendFormat": "Train Loss",
+          "expr": "fl_server_aggregated_train_loss{job=\"flower_server\",run_id=~\"$run_id\"} > 0",
+          "legendFormat": "Run {{run_id}} - Train Loss",
           "range": true,
           "refId": "A"
         },
@@ -362,8 +362,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_server_aggregated_eval_loss{job=\"flower_server\"}",
-          "legendFormat": "Eval Loss",
+          "expr": "fl_server_aggregated_eval_loss{job=\"flower_server\",run_id=~\"$run_id\"} > 0",
+          "legendFormat": "Run {{run_id}} - Eval Loss",
           "range": true,
           "refId": "B"
         }
@@ -397,7 +397,7 @@
               "legend": false
             },
             "insertNulls": false,
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
@@ -456,21 +456,11 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_server_aggregated_eval_accuracy{job=\"flower_server\"}",
-          "legendFormat": "Accuracy",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "fl_server_aggregated_f1{job=\"flower_server\"}",
+          "expr": "fl_server_aggregated_f1{job=\"flower_server\",run_id=~\"$run_id\"} > 0",
           "legendFormat": "F1 Score",
           "range": true,
-          "refId": "B"
+          "refId": "A",
+          "interval": ""
         },
         {
           "datasource": {
@@ -478,10 +468,11 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_server_aggregated_precision{job=\"flower_server\"}",
+          "expr": "fl_server_aggregated_precision{job=\"flower_server\",run_id=~\"$run_id\"} > 0",
           "legendFormat": "Precision",
           "range": true,
-          "refId": "C"
+          "refId": "B",
+          "interval": ""
         },
         {
           "datasource": {
@@ -489,10 +480,11 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_server_aggregated_recall{job=\"flower_server\"}",
+          "expr": "fl_server_aggregated_recall{job=\"flower_server\",run_id=~\"$run_id\"} > 0",
           "legendFormat": "Recall",
           "range": true,
-          "refId": "D"
+          "refId": "C",
+          "interval": ""
         }
       ],
       "title": "Server - Metrics Over Time",
@@ -516,7 +508,7 @@
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": {
               "tooltip": false,
@@ -524,14 +516,14 @@
               "legend": false
             },
             "insertNulls": false,
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
-            "spanNulls": false,
+            "showPoints": "always",
+            "spanNulls": true,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -581,10 +573,11 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_train_loss{job=\"flower_clients\"}",
+          "expr": "fl_client_train_loss{job=\"flower_clients\",run_id=~\"$run_id\"}",
           "legendFormat": "Client {{client_id}} - Train",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "interval": ""
         },
         {
           "datasource": {
@@ -592,10 +585,11 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_eval_loss{job=\"flower_clients\"}",
+          "expr": "fl_client_eval_loss{job=\"flower_clients\",run_id=~\"$run_id\"}",
           "legendFormat": "Client {{client_id}} - Eval",
           "range": true,
-          "refId": "B"
+          "refId": "B",
+          "interval": ""
         }
       ],
       "title": "Clients - Loss per Client",
@@ -619,7 +613,7 @@
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": {
               "tooltip": false,
@@ -627,14 +621,14 @@
               "legend": false
             },
             "insertNulls": false,
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
-            "spanNulls": false,
+            "showPoints": "always",
+            "spanNulls": true,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -686,8 +680,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_eval_accuracy{job=\"flower_clients\"}",
-          "legendFormat": "Client {{client_id}} - Accuracy",
+          "expr": "fl_client_eval_f1{job=\"flower_clients\",run_id=~\"$run_id\"}",
+          "legendFormat": "Client {{client_id}} - F1",
           "range": true,
           "refId": "A"
         },
@@ -697,10 +691,21 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "fl_client_eval_f1{job=\"flower_clients\"}",
-          "legendFormat": "Client {{client_id}} - F1",
+          "expr": "fl_client_eval_precision{job=\"flower_clients\",run_id=~\"$run_id\"}",
+          "legendFormat": "Client {{client_id}} - Precision",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "fl_client_eval_recall{job=\"flower_clients\",run_id=~\"$run_id\"}",
+          "legendFormat": "Client {{client_id}} - Recall",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Clients - Metrics per Client",
@@ -714,7 +719,35 @@
     "machine-learning"
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values(fl_server_round_current, run_id)",
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "name": "run_id",
+        "options": [],
+        "query": {
+          "query": "label_values(fl_server_round_current, run_id)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query",
+        "label": "Simulation Run ID"
+      }
+    ]
   },
   "time": {
     "from": "now-15m",

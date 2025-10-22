@@ -32,12 +32,12 @@ except OSError as e:
 
 
 def weighted_average(
-    records: list[RecordDict], weighting_metric_name: str
+    records: list[RecordDict], weighting_metric_name: str, run_id: str
 ) -> MetricRecord:
     logger.debug(f"Received {len(records)} records for aggregation")
     logger.debug(f"Weighting metric: {weighting_metric_name}")
 
-    prom_metrics.server_clients_participated.set(len(records))
+    prom_metrics.server_clients_participated.labels(run_id=run_id).set(len(records))
 
     metrics_list: list[tuple[float, MetricDict]] = []
 
@@ -83,32 +83,27 @@ def weighted_average(
         aggregated[key] = weighted_sum / total_examples
 
     if "train_loss" in aggregated:
-        prom_metrics.server_aggregated_train_loss.set(
+        prom_metrics.server_aggregated_train_loss.labels(run_id=run_id).set(
             get_float_metric(aggregated, "train_loss")
         )
-        prom_metrics.server_train_examples_total.inc(total_examples)
+        prom_metrics.server_train_examples_total.labels(run_id=run_id).inc(total_examples)
 
     if "eval_loss" in aggregated:
-        prom_metrics.server_aggregated_eval_loss.set(
+        prom_metrics.server_aggregated_eval_loss.labels(run_id=run_id).set(
             get_float_metric(aggregated, "eval_loss")
         )
-        prom_metrics.server_eval_examples_total.inc(total_examples)
-
-    if "eval_acc" in aggregated:
-        prom_metrics.server_aggregated_eval_accuracy.set(
-            get_float_metric(aggregated, "eval_acc")
-        )
+        prom_metrics.server_eval_examples_total.labels(run_id=run_id).inc(total_examples)
 
     if "f1" in aggregated:
-        prom_metrics.server_aggregated_f1.set(get_float_metric(aggregated, "f1"))
+        prom_metrics.server_aggregated_f1.labels(run_id=run_id).set(get_float_metric(aggregated, "f1"))
 
     if "precision" in aggregated:
-        prom_metrics.server_aggregated_precision.set(
+        prom_metrics.server_aggregated_precision.labels(run_id=run_id).set(
             get_float_metric(aggregated, "precision")
         )
 
     if "recall" in aggregated:
-        prom_metrics.server_aggregated_recall.set(
+        prom_metrics.server_aggregated_recall.labels(run_id=run_id).set(
             get_float_metric(aggregated, "recall")
         )
 
@@ -124,11 +119,13 @@ def weighted_average(
 
 @app.main()
 def main(grid: Grid, context: Context) -> None:
+    run_id = str(context.run_id)
     fraction_train = float(context.run_config["fraction-train"])
     num_rounds = int(context.run_config["num-server-rounds"])
     lr = float(context.run_config["lr"])
 
-    prom_metrics.server_round_total.set(num_rounds)
+    prom_metrics.server_round_total.labels(run_id=run_id).set(num_rounds)
+    logger.info(f"Federated Learning Run ID: {run_id}")
     logger.info(f"Federated Learning: {num_rounds} rounds planned")
 
     model_name = "neuralmind/bert-base-portuguese-cased"
@@ -169,17 +166,19 @@ def main(grid: Grid, context: Context) -> None:
     logger.info("Initializing FedAvg strategy with custom aggregation")
     strategy = FedAvg(
         fraction_train=fraction_train,
-        evaluate_metrics_aggr_fn=weighted_average,
+        evaluate_metrics_aggr_fn=lambda records, weighting_metric_name: weighted_average(
+            records, weighting_metric_name, run_id
+        ),
     )
 
     logger.info(f"Fraction of clients per round: {fraction_train}")
 
     result = None
     for round_num in range(1, num_rounds + 1):
-        prom_metrics.server_round_current.set(round_num)
+        prom_metrics.server_round_current.labels(run_id=run_id).set(round_num)
         logger.info(f"=== Round {round_num}/{num_rounds} ===")
 
-        with prom_metrics.MetricsTimer(prom_metrics.server_round_duration_seconds):
+        with prom_metrics.MetricsTimer(prom_metrics.server_round_duration_seconds, labels={"run_id": run_id}):
             if round_num == 1:
                 result = strategy.start(
                     grid=grid,

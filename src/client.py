@@ -33,6 +33,7 @@ except OSError as e:
 def train(msg: Message, context: Context):
     partition_id = int(context.node_config["partition-id"])
     node_id = str(context.node_id)
+    run_id = str(context.run_id)
 
     start_time = time.time()
 
@@ -56,6 +57,7 @@ def train(msg: Message, context: Context):
         id2label=dataset.id2label,
         device=device,
         node_id=node_id,
+        run_id=run_id,
     )
 
     arrays = cast(ArrayRecord, msg.content["arrays"])
@@ -71,7 +73,7 @@ def train(msg: Message, context: Context):
     data_split = dataset.prepare_client_data(partition_id, num_partitions)
 
     train_samples = len(data_split.train)
-    prom_metrics.client_train_examples_total.labels(client_id=node_id).set(
+    prom_metrics.client_train_examples_total.labels(run_id=run_id, client_id=node_id).set(
         train_samples
     )
 
@@ -101,10 +103,10 @@ def train(msg: Message, context: Context):
     metrics = model_wrapper.train_epoch(trainloader, optimizer, epochs=local_epochs, max_batches=max_batches)
 
     train_duration = time.time() - start_time
-    prom_metrics.client_train_duration_seconds.labels(client_id=node_id).observe(
+    prom_metrics.client_train_duration_seconds.labels(run_id=run_id, client_id=node_id).observe(
         train_duration
     )
-    prom_metrics.client_train_loss.labels(client_id=node_id).set(metrics.loss)
+    prom_metrics.client_train_loss.labels(run_id=run_id, client_id=node_id).set(metrics.loss)
 
     logger.info(f"[Client {node_id}] Training completed!")
     logger.info(f"[Client {node_id}] Loss: {metrics.loss:.4f}")
@@ -112,15 +114,15 @@ def train(msg: Message, context: Context):
 
     if metrics.additional_metrics:
         if "f1" in metrics.additional_metrics:
-            prom_metrics.client_train_f1.labels(client_id=node_id).set(
+            prom_metrics.client_train_f1.labels(run_id=run_id, client_id=node_id).set(
                 metrics.additional_metrics["f1"]
             )
         if "precision" in metrics.additional_metrics:
-            prom_metrics.client_train_precision.labels(client_id=node_id).set(
+            prom_metrics.client_train_precision.labels(run_id=run_id, client_id=node_id).set(
                 metrics.additional_metrics["precision"]
             )
         if "recall" in metrics.additional_metrics:
-            prom_metrics.client_train_recall.labels(client_id=node_id).set(
+            prom_metrics.client_train_recall.labels(run_id=run_id, client_id=node_id).set(
                 metrics.additional_metrics["recall"]
             )
 
@@ -146,6 +148,7 @@ def train(msg: Message, context: Context):
 def evaluate(msg: Message, context: Context):
     partition_id = int(context.node_config["partition-id"])
     node_id = str(context.node_id)
+    run_id = str(context.run_id)
     num_partitions = int(context.node_config["num-partitions"])
 
     logger.info(f"[Client {node_id}] Starting evaluation phase")
@@ -173,6 +176,7 @@ def evaluate(msg: Message, context: Context):
         id2label=dataset.id2label,
         device=device,
         node_id=node_id,
+        run_id=run_id,
     )
 
     logger.debug(f"[Client {node_id}] Loading global model state for evaluation")
@@ -190,29 +194,29 @@ def evaluate(msg: Message, context: Context):
     eval_metrics = model_wrapper.evaluate(valloader)
 
     eval_duration = time.time() - start_time
-    prom_metrics.client_eval_duration_seconds.labels(client_id=node_id).observe(
+    prom_metrics.client_eval_duration_seconds.labels(run_id=run_id, client_id=node_id).observe(
         eval_duration
     )
 
-    prom_metrics.client_eval_loss.labels(client_id=node_id).set(eval_metrics.loss)
-    prom_metrics.client_eval_accuracy.labels(client_id=node_id).set(
+    prom_metrics.client_eval_loss.labels(run_id=run_id, client_id=node_id).set(eval_metrics.loss)
+    prom_metrics.client_eval_accuracy.labels(run_id=run_id, client_id=node_id).set(
         eval_metrics.accuracy
     )
-    prom_metrics.client_eval_examples_total.labels(client_id=node_id).set(
+    prom_metrics.client_eval_examples_total.labels(run_id=run_id, client_id=node_id).set(
         eval_metrics.num_examples
     )
 
     if eval_metrics.additional_metrics:
         if "f1" in eval_metrics.additional_metrics:
-            prom_metrics.client_eval_f1.labels(client_id=node_id).set(
+            prom_metrics.client_eval_f1.labels(run_id=run_id, client_id=node_id).set(
                 eval_metrics.additional_metrics["f1"]
             )
         if "precision" in eval_metrics.additional_metrics:
-            prom_metrics.client_eval_precision.labels(client_id=node_id).set(
+            prom_metrics.client_eval_precision.labels(run_id=run_id, client_id=node_id).set(
                 eval_metrics.additional_metrics["precision"]
             )
         if "recall" in eval_metrics.additional_metrics:
-            prom_metrics.client_eval_recall.labels(client_id=node_id).set(
+            prom_metrics.client_eval_recall.labels(run_id=run_id, client_id=node_id).set(
                 eval_metrics.additional_metrics["recall"]
             )
 

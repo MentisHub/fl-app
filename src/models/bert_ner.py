@@ -20,6 +20,7 @@ class BERTForNER(BaseModel):
     label2id: dict[str, int]
     id2label: dict[int, str]
     node_id: str
+    run_id: str
 
     def __init__(
         self,
@@ -29,11 +30,13 @@ class BERTForNER(BaseModel):
         label2id: dict[str, int],
         id2label: dict[int, str],
         device: str | None = None,
+        run_id: str = "0",
     ) -> None:
         super().__init__(device=device)
         self.model_name = model_name
         self.num_labels = num_labels
         self.node_id = node_id
+        self.run_id = run_id
         self.label2id = label2id
         self.id2label = id2label
 
@@ -108,13 +111,13 @@ class BERTForNER(BaseModel):
 
         logger.info(f"Starting training: {epochs} epoch(s) on {self.device}")
 
-        prom_metrics.client_total_epochs.labels(client_id=self.node_id).set(
+        prom_metrics.client_total_epochs.labels(run_id=self.run_id, client_id=self.node_id).set(
             epochs
         )
         
         total_batches = max_batches if max_batches else len(train_loader)
         prom_metrics.client_total_batches.labels(
-            client_id=self.node_id, phase="train"
+            run_id=self.run_id, client_id=self.node_id, phase="train"
         ).set(total_batches)
 
         for epoch in range(epochs):
@@ -122,7 +125,7 @@ class BERTForNER(BaseModel):
             batch_count = 0
             epoch_loss = 0.0
 
-            prom_metrics.client_current_epoch.labels(client_id=self.node_id).set(
+            prom_metrics.client_current_epoch.labels(run_id=self.run_id, client_id=self.node_id).set(
                 epoch + 1
             )
 
@@ -130,7 +133,7 @@ class BERTForNER(BaseModel):
                 batch_count += 1
 
                 prom_metrics.client_current_batch.labels(
-                    client_id=self.node_id, phase="train"
+                    run_id=self.run_id, client_id=self.node_id, phase="train"
                 ).set(batch_count)
                 
                 if max_batches and batch_count >= max_batches:
@@ -179,7 +182,7 @@ class BERTForNER(BaseModel):
 
                 batch_duration = time.time() - batch_start_time
                 prom_metrics.client_batch_duration_seconds.labels(
-                    client_id=self.node_id, phase="train"
+                    run_id=self.run_id, client_id=self.node_id, phase="train"
                 ).observe(batch_duration)
 
             avg_epoch_loss = (
@@ -232,7 +235,7 @@ class BERTForNER(BaseModel):
         logger.debug(f"Evaluation batches: {len(eval_loader)}")
 
         prom_metrics.client_total_batches.labels(
-            client_id=self.node_id, phase="eval"
+            run_id=self.run_id, client_id=self.node_id, phase="eval"
         ).set(len(eval_loader))
 
         with torch.no_grad():
@@ -241,7 +244,7 @@ class BERTForNER(BaseModel):
                 batch_count += 1
 
                 prom_metrics.client_current_batch.labels(
-                    client_id=self.node_id, phase="eval"
+                    run_id=self.run_id, client_id=self.node_id, phase="eval"
                 ).set(batch_count)
 
                 if batch_count % 10 == 0:
@@ -280,7 +283,7 @@ class BERTForNER(BaseModel):
 
                 batch_duration = time.time() - batch_start_time
                 prom_metrics.client_batch_duration_seconds.labels(
-                    client_id=self.node_id, phase="eval"
+                    run_id=self.run_id, client_id=self.node_id, phase="eval"
                 ).observe(batch_duration)
 
         avg_loss = total_loss / num_examples if num_examples > 0 else 0.0
