@@ -11,7 +11,7 @@ from transformers import AutoTokenizer
 from prometheus_client import start_http_server
 
 from src.models.bert_ner import BERTForNER
-from src.data_loaders.lener import LeNERDataset
+from src.dataloaders.lener import LeNERDataset
 from src.utils.structlog import configure_structlog, get_logger
 from src.utils import metrics as prom_metrics
 from src.utils.helpers import get_float_metric, metric_to_float

@@ -9,7 +9,7 @@ from flwr.clientapp import ClientApp
 from transformers import AutoTokenizer
 from prometheus_client import start_http_server
 
-from src.data_loaders.lener import LeNERDataset
+from src.dataloaders.lener import LeNERDataset
 from src.models.bert_ner import BERTForNER
 from src.utils.structlog import get_logger
 from src.utils import metrics as prom_metrics
