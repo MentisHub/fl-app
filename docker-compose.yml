@@ -23,6 +23,8 @@ services:
       - 8080:8080
     environment:
       - PROMETHEUS_PORT=8080
+      - DP_NOISE_MULTIPLIER=0.1
+      - DP_CLIPPING_NORM=1.0
     depends_on:
       - superlink
 
@@ -54,6 +56,10 @@ services:
       - 8081:8081
     environment:
       - PROMETHEUS_PORT=8081
+      - DP_CLIPPING_NORM=1.0
+      - DP_SENSITIVITY=1.0
+      - DP_EPSILON=0.5
+      - DP_DELTA=1e-5
     stop_signal: SIGINT
     depends_on:
       - supernode-1
@@ -86,6 +92,10 @@ services:
       - 8082:8082
     environment:
       - PROMETHEUS_PORT=8082
+      - DP_CLIPPING_NORM=1.0
+      - DP_SENSITIVITY=1.0
+      - DP_EPSILON=0.5
+      - DP_DELTA=1e-5
     stop_signal: SIGINT
     depends_on:
       - supernode-2

@@ -6,6 +6,7 @@ import os
 import torch
 from flwr.app import ArrayRecord, Context, Message, MetricRecord, RecordDict
 from flwr.clientapp import ClientApp
+from flwr.clientapp.mod import LocalDpMod, fixedclipping_mod
 from transformers import AutoTokenizer
 from prometheus_client import start_http_server
 
@@ -17,7 +18,20 @@ from src.utils.helpers import config_to_float
 
 
 logger = get_logger("client")
-app = ClientApp()
+
+DP_CLIPPING_NORM = float(os.getenv("DP_CLIPPING_NORM", "1.0"))
+DP_SENSITIVITY = float(os.getenv("DP_SENSITIVITY", "1.0"))
+DP_EPSILON = float(os.getenv("DP_EPSILON", "0.5"))
+DP_DELTA = float(os.getenv("DP_DELTA", "1e-5"))
+
+local_dp = LocalDpMod(
+    clipping_norm=DP_CLIPPING_NORM,
+    sensitivity=DP_SENSITIVITY,
+    epsilon=DP_EPSILON,
+    delta=DP_DELTA,
+)
+
+app = ClientApp(mods=[fixedclipping_mod, local_dp])
 
 metrics_port = int(os.getenv("PROMETHEUS_PORT", "8001"))
 try:

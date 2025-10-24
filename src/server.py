@@ -6,7 +6,7 @@ import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context, MetricRecord, RecordDict
 from flwr.common.typing import MetricRecordValues
 from flwr.serverapp import Grid, ServerApp
-from flwr.serverapp.strategy import FedAvg
+from flwr.serverapp.strategy import FedAvg, DifferentialPrivacyClientSideAdaptiveClipping
 from transformers import AutoTokenizer
 from prometheus_client import start_http_server
 
@@ -147,6 +147,10 @@ def main(grid: Grid, context: Context) -> None:
         p.numel() for p in global_model.parameters() if p.requires_grad
     )
 
+    dp_noise_multiplier = float(os.getenv("DP_NOISE_MULTIPLIER", "0.1"))
+    dp_clipping_norm = float(os.getenv("DP_CLIPPING_NORM", "1.0"))
+    dp_num_sampled_clients = int(context.run_config.get("num-clients-per-round", 2))
+
     logger.info(
         "fl_server_initialized",
         run_id=run_id,
@@ -157,16 +161,26 @@ def main(grid: Grid, context: Context) -> None:
         num_labels=dataset.num_labels,
         total_params=total_params,
         trainable_params=trainable_params,
+        dp_noise_multiplier=dp_noise_multiplier,
+        dp_clipping_norm=dp_clipping_norm,
+        dp_num_sampled_clients=dp_num_sampled_clients,
     )
 
     model_state = OrderedDict(global_model.state_dict())
     arrays = ArrayRecord(model_state)
 
-    strategy = FedAvg(
+    base_strategy = FedAvg(
         fraction_train=fraction_train,
         evaluate_metrics_aggr_fn=lambda records, weighting_metric_name: weighted_average(
             records, weighting_metric_name, run_id
         ),
+    )
+
+    strategy = DifferentialPrivacyClientSideAdaptiveClipping(
+        base_strategy,
+        noise_multiplier=dp_noise_multiplier,
+        clipping_norm=dp_clipping_norm,
+        num_sampled_clients=dp_num_sampled_clients,
     )
 
     result = None
