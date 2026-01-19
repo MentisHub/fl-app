@@ -1,0 +1,33 @@
+name: Publish FAB
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  fab:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install "flwr>=1.25.0,<2.0.0"
+          sudo apt-get update && sudo apt-get install -y jq curl
+
+      - name: Build and Upload FAB
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FAB_NAME: ${{ secrets.FAB_NAME }}
+          FAB_DESCRIPTION: ${{ secrets.FAB_DESCRIPTION }}
+        run: |
+          chmod +x ./scripts/fab-deploy-default.sh
+          ./scripts/fab-deploy-default.sh
