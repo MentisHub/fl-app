@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 set -e
 
 BACKEND_URL="${BACKEND_URL:-https://platform-backend:3000}"
@@ -9,15 +9,9 @@ CERT_FILE="${CERTS_DIR}/node.crt"
 KEY_FILE="${CERTS_DIR}/node.key"
 CA_FILE="${CERTS_DIR}/ca.crt"
 
-log() {
-  echo "[superexec-init] $*"
-}
+log() { echo "[fab-download] $*"; }
+log_error() { echo "[fab-download] ERROR: $*" >&2; }
 
-log_error() {
-  echo "[superexec-init] ERROR: $*" >&2
-}
-
-# Wait for certificates to be available (they come from bootstrap)
 wait_for_certificates() {
   log "waiting for certificates..."
   MAX_WAIT=60
@@ -28,45 +22,31 @@ wait_for_certificates() {
       log "certificates found"
       return 0
     fi
-    
     sleep 1
     WAITED=$((WAITED + 1))
   done
 
-  log "ERROR: certificates not found after ${MAX_WAIT}s"
+  log_error "certificates not found after ${MAX_WAIT}s"
   return 1
 }
 
-# Download FAB from backend using mTLS
-download_fab() {
-  log "downloading FAB from ${BACKEND_URL}"
-  log "using certificates: cert=$CERT_FILE, key=$KEY_FILE, ca=$CA_FILE"
-  
-  # Debug: Show certificate info
-  if [ -f "$CERT_FILE" ]; then
-    log "Certificate details:"
-    openssl x509 -in "$CERT_FILE" -noout -subject -serial -dates 2>&1 | while read line; do
-      log "  $line"
-    done
-  else
-    log_error "Certificate file not found: $CERT_FILE"
-  fi
+download_fab_package() {
+  local ENDPOINT="$1"
 
   TMP_RESPONSE=$(mktemp)
   TMP_STDERR=$(mktemp)
-  
-  # Make request to backend - backend extracts node info from certificate
+
   HTTP_STATUS=$(curl -k -sS \
     -w "%{http_code}" \
     -o "$TMP_RESPONSE" \
     --cert "$CERT_FILE" \
     --key "$KEY_FILE" \
     --cacert "$CA_FILE" \
-    -X GET "${BACKEND_URL}/fabs/node/package" \
+    -X GET "${BACKEND_URL}${ENDPOINT}" \
     --max-time 30 2>"$TMP_STDERR")
-  
+
   CURL_EXIT=$?
-  
+
   if [ $CURL_EXIT -ne 0 ]; then
     log_error "curl failed with exit code $CURL_EXIT"
     cat "$TMP_STDERR" >&2
@@ -75,107 +55,102 @@ download_fab() {
   fi
 
   if [ "$HTTP_STATUS" -ne 200 ]; then
-    log_error "failed to download FAB (HTTP $HTTP_STATUS)"
-    cat "$TMP_RESPONSE" >&2
+    if [ "$HTTP_STATUS" -eq 404 ]; then
+      log "no active training run assigned to this node"
+    else
+      log_error "failed to download (HTTP $HTTP_STATUS)"
+      cat "$TMP_RESPONSE" >&2
+    fi
     rm -f "$TMP_RESPONSE" "$TMP_STDERR"
     return 1
   fi
-  
+
   rm -f "$TMP_STDERR"
+  cat "$TMP_RESPONSE"
+  rm -f "$TMP_RESPONSE"
+  return 0
+}
 
-  # Parse response JSON
-  FAB_HASH=$(jq -r '.fabHash' "$TMP_RESPONSE")
-  FAB_VERSION=$(jq -r '.version' "$TMP_RESPONSE")
-  FAB_PUBLISHER=$(jq -r '.publisher' "$TMP_RESPONSE")
-  FAB_NAME=$(jq -r '.name' "$TMP_RESPONSE")
-  FAB_CONTENT_B64=$(jq -r '.content' "$TMP_RESPONSE")
+extract_fab() {
+  local FAB_CONTENT_B64="$1"
+  local FAB_DIR="$2"
+  local FED_NAME="$3"
 
-  if [ -z "$FAB_HASH" ] || [ "$FAB_HASH" = "null" ]; then
-    log "ERROR: no FAB hash in response"
-    rm -f "$TMP_RESPONSE"
-    return 1
-  fi
-
-  log "FAB info: ${FAB_PUBLISHER}.${FAB_NAME}.${FAB_VERSION}.${FAB_HASH}"
-
-  # Create FAB directory (same structure as Flower uses)
-  FAB_DIR="${FAB_INSTALL_DIR}/${FAB_PUBLISHER}.${FAB_NAME}.${FAB_VERSION}.${FAB_HASH}"
   mkdir -p "$FAB_DIR"
-
-  # Decode and extract FAB content
   echo "$FAB_CONTENT_B64" | base64 -d > "${FAB_DIR}.fab"
-  
+
   log "extracting FAB to ${FAB_DIR}"
   cd "$FAB_DIR"
   unzip -o -q "${FAB_DIR}.fab"
   rm -f "${FAB_DIR}.fab"
 
-  log "FAB downloaded and extracted successfully"
-  
-  rm -f "$TMP_RESPONSE"
-  
-  # Store FAB_DIR in global variable (no output to avoid capture issues)
-  GLOBAL_FAB_DIR="$FAB_DIR"
+  cat <<EOF >> pyproject.toml
+
+[tool.flwr.federations.${FED_NAME}]
+address = "superlink:9093"
+root-certificates = "ca.crt"
+EOF
+
+  ln -sf "$CA_FILE" "${FAB_DIR}/ca.crt"
 }
 
-# Install FAB dependencies
 install_dependencies() {
   local FAB_DIR="$1"
-  
-  log "checking for dependencies in: ${FAB_DIR}"
-  
+
   if [ ! -f "${FAB_DIR}/pyproject.toml" ]; then
-    log "WARN: no pyproject.toml found at ${FAB_DIR}/pyproject.toml, skipping dependency installation"
-    log "Directory contents:"
-    ls -la "${FAB_DIR}" 2>&1 | while read line; do log "  $line"; done
+    log "no pyproject.toml found, skipping dependency installation"
     return 0
   fi
-  
+
   log "installing FAB dependencies from ${FAB_DIR}/pyproject.toml"
-  
-  # Extract dependencies from pyproject.toml and install them
-  # Skip only flwr (core) as it's already in base image, but keep flwr-datasets
-  DEPS=$(python3 -c "
-import tomllib
-with open('${FAB_DIR}/pyproject.toml', 'rb') as f:
-    data = tomllib.load(f)
-    deps = data.get('project', {}).get('dependencies', [])
-    # Filter out only 'flwr' package (not flwr-datasets), and remove spaces before version specs
-    deps = [d.replace(' (', '(') for d in deps if not d.split('(')[0].strip() == 'flwr']
-    print(' '.join(deps))
-")
-  
-  if [ -z "$DEPS" ]; then
-    log "no additional dependencies to install"
-    return 0
-  fi
-  
-  log "installing: $DEPS"
-  
-  # Use PyTorch index for torch/torchvision packages
-  if pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu $DEPS ; then
+
+  if pip install \
+    --no-cache-dir \
+    --prefer-binary \
+    --extra-index-url https://download.pytorch.org/whl/cpu \
+    "${FAB_DIR}" 2>&1; then
     log "FAB dependencies installed successfully"
   else
-    log "ERROR: failed to install FAB dependencies"
+    log_error "failed to install FAB dependencies"
     return 1
   fi
-  
+
   return 0
 }
 
-# Main
-log "starting FAB download and installation"
+if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
+  log "starting FAB download and installation"
 
-wait_for_certificates || exit 1
+  wait_for_certificates || exit 1
 
-# Download FAB and get directory via global variable
-download_fab || exit 1
+  if ! RESPONSE=$(download_fab_package "/fabs/node/package"); then
+    log "no FAB available, node will wait for assignment"
+    exit 0
+  fi
 
-# Install dependencies if pyproject.toml exists
-if [ -f "${GLOBAL_FAB_DIR}/pyproject.toml" ]; then
-  install_dependencies "$GLOBAL_FAB_DIR" || exit 1
-else
-  log "Skipping dependency installation (no pyproject.toml)"
+  FAB_HASH=$(echo "$RESPONSE" | jq -r '.fabHash')
+  FAB_VERSION=$(echo "$RESPONSE" | jq -r '.version')
+  FAB_PUBLISHER=$(echo "$RESPONSE" | jq -r '.publisherName')
+  FAB_NAME=$(echo "$RESPONSE" | jq -r '.name')
+  FAB_CONTENT_B64=$(echo "$RESPONSE" | jq -r '.content')
+  FED_NAME=$(echo "$RESPONSE" | jq -r '.federationName')
+
+  if [ -z "$FAB_HASH" ] || [ "$FAB_HASH" = "null" ]; then
+    log "no FAB available, node will wait for assignment"
+    exit 0
+  fi
+
+  if [ -z "$FED_NAME" ] || [ "$FED_NAME" = "null" ]; then
+    log_error "federation name is null or empty"
+    exit 1
+  fi
+
+  log "FAB info: ${FAB_PUBLISHER}.${FAB_NAME}.${FAB_VERSION}.${FAB_HASH}"
+
+  FAB_DIR="${FAB_INSTALL_DIR}/${FAB_PUBLISHER}.${FAB_NAME}.${FAB_VERSION}.${FAB_HASH}"
+
+  extract_fab "$FAB_CONTENT_B64" "$FAB_DIR" "$FED_NAME" || exit 1
+  install_dependencies "$FAB_DIR" || exit 1
+
+  log "FAB download and installation completed for federation: ${FED_NAME}"
 fi
-
-log "FAB download and installation completed"

@@ -1,32 +1,36 @@
 #!/bin/sh
 set -e
 
-echo "[entrypoint] starting Flower node initialization"
-
 CERTS_DIR="${CERTS_DIR:-/app/certs}"
+FLWR_CERTS_DIR="${HOME}/.flwr/certificates"
 
-# Step 1: Run bootstrap to get certificates
-echo "[entrypoint] running bootstrap..."
+log() { echo "[entrypoint] $*"; }
+
+log "starting Flower node initialization"
+
+log "running bootstrap..."
 /usr/local/bin/bootstrap.sh
 
-# Step 2: Download and install FAB
-echo "[entrypoint] downloading and installing FAB..."
+log "downloading and installing FAB..."
 /usr/local/bin/download-fab.sh
 
-# Step 3: Copy certificates to Flower's default location
-FLWR_CERTS_DIR="${HOME}/.flwr/certificates"
+log "copying certificates to Flower directory"
 mkdir -p "$FLWR_CERTS_DIR"
 cp "${CERTS_DIR}/mentishub-root-ca.crt" "$FLWR_CERTS_DIR/ca.crt"
 cp "${CERTS_DIR}/node.crt" "$FLWR_CERTS_DIR/client.crt"
 cp "${CERTS_DIR}/node.key" "$FLWR_CERTS_DIR/client.key"
-echo "[entrypoint] certificates copied to Flower directory"
 
-# Step 4: Start certificate renewal in background
 if [ "${ENABLE_CERT_RENEWAL:-true}" = "true" ]; then
-  echo "[entrypoint] starting certificate renewal process in background"
+  log "starting certificate renewal process in background"
   export CERTS_DIR
   /usr/local/bin/renew-certs.sh &
 fi
 
-echo "[entrypoint] initialization complete, starting Flower service: $@"
+if [ "${ENABLE_FAB_MONITORING:-true}" = "true" ]; then
+  log "starting FAB monitoring process in background"
+  export BACKEND_URL CERTS_DIR FAB_INSTALL_DIR FAB_CHECK_INTERVAL_SECONDS
+  /usr/local/bin/monitor-fab.sh &
+fi
+
+log "initialization complete, starting Flower service: $@"
 exec "$@"

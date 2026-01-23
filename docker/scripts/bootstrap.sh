@@ -1,7 +1,5 @@
-#!/bin/sh
+#!/bin/bash
 set -e
-
-echo "[entrypoint] running supernode bootstrap (SSH ECDSA)"
 
 CERTS_DIR="${CERTS_DIR:-/app/certs}"
 BACKEND_URL="${BACKEND_URL:-https://platform-backend:3000}"
@@ -10,93 +8,120 @@ CERT_FILE="${CERTS_DIR}/node.crt"
 KEY_FILE="${CERTS_DIR}/node.key"
 CA_FILE="${CERTS_DIR}/ca.crt"
 CSR_FILE="${CERTS_DIR}/node.csr"
-
 EC_PRIVATE_KEY="${CERTS_DIR}/ec_private.key"
 EC_PUBLIC_KEY="${CERTS_DIR}/ec_private.key.pub"
 
+log() { echo "[bootstrap] $*"; }
+log_error() { echo "[bootstrap] ERROR: $*" >&2; }
+
 mkdir -p "$CERTS_DIR"
 
-generate_ec_keys() {
-  echo "[entrypoint] generating ECDSA SSH key"
+request_certificate() {
+  local CSR="$1"
+  local ENDPOINT="$2"
+  local EXTRA_PAYLOAD="$3"
 
-  rm -f "$EC_PRIVATE_KEY" "$EC_PUBLIC_KEY"
+  HTTP_RESPONSE=$(mktemp)
 
-  ssh-keygen \
-    -t ecdsa \
-    -b 384 \
-    -N "" \
-    -f "$EC_PRIVATE_KEY" \
-    -C ""
-
-  chmod 600 "$EC_PRIVATE_KEY"
-}
-
-if [ ! -f "$CERT_FILE" ] || [ ! -f "$KEY_FILE" ] || [ ! -f "$CA_FILE" ]; then
-  if [ -z "${NODE_PSK:-}" ]; then
-    echo "ERROR: NODE_PSK not set"
-    exit 1
+  if [ -n "$EXTRA_PAYLOAD" ]; then
+    PAYLOAD=$(jq -n \
+      --arg csr "$CSR" \
+      --argjson payload "$EXTRA_PAYLOAD" \
+      '{csr: $csr} + $payload')
+  else
+    PAYLOAD=$(jq -n --arg csr "$CSR" '{csr: $csr}')
   fi
 
-  ORG_ID="$(echo "$NODE_PSK" | cut -d'.' -f1)"
-  PSK_SECRET="$(echo "$NODE_PSK" | cut -d'.' -f2)"
+  CURL_OPTS="-k -sS"
+  [ -f "$CERT_FILE" ] && CURL_OPTS="$CURL_OPTS --cert $CERT_FILE"
+  [ -f "$KEY_FILE" ] && CURL_OPTS="$CURL_OPTS --key $KEY_FILE"
+  [ -f "$CA_FILE" ] && CURL_OPTS="$CURL_OPTS --cacert $CA_FILE"
 
-  if [ -z "$ORG_ID" ] || [ -z "$PSK_SECRET" ]; then
-    echo "ERROR: invalid NODE_PSK format"
-    exit 1
-  fi
-
-  NODE_PREFIX="$(echo -n "$PSK_SECRET" | sha256sum | cut -c1-12)"
-  CN="${NODE_PREFIX}.${ORG_ID}.nodes.local"
-
-  echo "[entrypoint] generating RSA key pair"
-  openssl genrsa -out "$KEY_FILE" 2048
-  chmod 600 "$KEY_FILE"
-
-  openssl req -new -key "$KEY_FILE" -out "$CSR_FILE" \
-    -subj "/C=BR/O=MentisHub/CN=$CN"
-
-  generate_ec_keys
-
-  echo "[entrypoint] requesting certificate from $BACKEND_URL"
-
-  HTTP_RESPONSE="$(mktemp)"
-
-  PAYLOAD="$(jq -n \
-    --arg psk "$NODE_PSK" \
-    --arg csr "$(cat "$CSR_FILE")" \
-    --arg ec_public_key "$(cat "$EC_PUBLIC_KEY")" \
-    '{psk: $psk, csr: $csr, ec_public_key: $ec_public_key}')"
-
-  HTTP_STATUS="$(curl -k -sS \
+  HTTP_STATUS=$(curl $CURL_OPTS \
     -w "%{http_code}" \
     -o "$HTTP_RESPONSE" \
-    -X POST "${BACKEND_URL}/nodes/bootstrap" \
+    -X POST "${BACKEND_URL}${ENDPOINT}" \
     -H "Content-Type: application/json" \
     -d "$PAYLOAD" \
-    --max-time 30)"
+    --max-time 30 2>&1)
+
+  CURL_EXIT=$?
+
+  if [ $CURL_EXIT -ne 0 ]; then
+    log_error "failed to reach backend (curl exit code: $CURL_EXIT)"
+    log_error "curl output: $HTTP_STATUS"
+    rm -f "$HTTP_RESPONSE"
+    return 1
+  fi
 
   if [ "$HTTP_STATUS" -ne 200 ] && [ "$HTTP_STATUS" -ne 201 ]; then
-    echo "ERROR: bootstrap request failed (HTTP $HTTP_STATUS)"
-    cat "$HTTP_RESPONSE"
-    exit 1
+    log_error "request failed (HTTP $HTTP_STATUS)"
+    cat "$HTTP_RESPONSE" >&2
+    rm -f "$HTTP_RESPONSE"
+    return 1
   fi
 
-  jq -r '.certificate' "$HTTP_RESPONSE" > "$CERT_FILE"
-  jq -r '.issuing_ca' "$HTTP_RESPONSE" > "$CA_FILE"
-  jq -r '.ca_chain[]' "$HTTP_RESPONSE" > "${CERTS_DIR}/ca-chain.crt"
-  jq -r '.mentishub_root_ca' "$HTTP_RESPONSE" > "${CERTS_DIR}/mentishub-root-ca.crt"
+  if ! jq . "$HTTP_RESPONSE" >/dev/null 2>&1; then
+    log_error "backend returned invalid JSON"
+    cat "$HTTP_RESPONSE" >&2
+    rm -f "$HTTP_RESPONSE"
+    return 1
+  fi
 
-  rm -f "$CSR_FILE" "$HTTP_RESPONSE"
+  jq -r '.certificate' "$HTTP_RESPONSE" > "${CERT_FILE}.new"
+  jq -r '.issuingCa' "$HTTP_RESPONSE" > "${CA_FILE}.new"
+  jq -r '.caChain[]' "$HTTP_RESPONSE" > "${CERTS_DIR}/ca-chain.crt"
+  jq -r '.rootCa' "$HTTP_RESPONSE" > "${CERTS_DIR}/mentishub-root-ca.crt"
 
-  echo "[entrypoint] bootstrap completed successfully"
-else
-  echo "[entrypoint] certificates already present, skipping bootstrap"
+  rm -f "$HTTP_RESPONSE"
+  return 0
+}
 
-  if [ ! -f "$EC_PRIVATE_KEY" ]; then
-    generate_ec_keys
+if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
+  if [ ! -f "$CERT_FILE" ] || [ ! -f "$KEY_FILE" ] || [ ! -f "$CA_FILE" ]; then
+    if [ -z "${NODE_PSK:-}" ]; then
+      log_error "NODE_PSK not set"
+      exit 1
+    fi
+
+    ORG_ID=$(echo "$NODE_PSK" | cut -d'.' -f1)
+    PSK_SECRET=$(echo "$NODE_PSK" | cut -d'.' -f2)
+
+    if [ -z "$ORG_ID" ] || [ -z "$PSK_SECRET" ]; then
+      log_error "invalid NODE_PSK format"
+      exit 1
+    fi
+
+    NODE_PREFIX=$(echo -n "$PSK_SECRET" | sha256sum | cut -c1-12)
+    CN="${NODE_PREFIX}.${ORG_ID}.nodes.local"
+
+    log "generating RSA key pair"
+    openssl genrsa -out "$KEY_FILE" 2048
+    chmod 600 "$KEY_FILE"
+
+    openssl req -new -key "$KEY_FILE" -out "$CSR_FILE" \
+      -subj "/C=BR/O=MentisHub/CN=$CN"
+
+    log "ensuring EC keys are present"
+    /usr/local/bin/generate-ec-keys.sh
+
+    log "requesting certificate from backend"
+
+    EXTRA_PAYLOAD=$(jq -n \
+      --arg psk "$NODE_PSK" \
+      --arg ecPublicKey "$(cat "$EC_PUBLIC_KEY")" \
+      '{payload: {psk: $psk, ecPublicKey: $ecPublicKey}}' | jq -r '.payload')
+
+    if request_certificate "$(cat "$CSR_FILE")" "/nodes/bootstrap" "$EXTRA_PAYLOAD"; then
+      mv "${CERT_FILE}.new" "$CERT_FILE"
+      mv "${CA_FILE}.new" "$CA_FILE"
+      rm -f "$CSR_FILE"
+      log "bootstrap completed successfully"
+    else
+      rm -f "$CSR_FILE"
+      exit 1
+    fi
   else
-    echo "[entrypoint] SSH EC key already present"
+    log "certificates already present, skipping bootstrap"
   fi
 fi
-
-echo "[bootstrap] bootstrap completed"

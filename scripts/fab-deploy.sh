@@ -16,8 +16,8 @@ build_fab() {
 extract_metadata() {
     local fab_file=$1
     local fab_basename=$(basename "$fab_file" .fab)
-    local fab_hash=$(echo "$fab_basename" | rev | cut -d'_' -f1 | rev)
-    local fab_version=$(echo "$fab_basename" | rev | cut -d'_' -f2 | rev)
+    local fab_hash=$(echo "$fab_basename" | rev | cut -d'.' -f1 | rev)
+    local fab_version=$(echo "$fab_basename" | rev | cut -d'.' -f2 | rev | tr '-' '.')
     echo "$fab_hash:$fab_version"
 }
 
@@ -37,13 +37,32 @@ upload_to_backend() {
         exit 1
     fi
 
-    curl -X POST \
+    if [ -z "${FAB_NAME:-}" ]; then
+        echo "FAB_NAME not set"
+        exit 1
+    fi
+
+    echo "Uploading FAB: ${FAB_NAME}"
+
+    local http_code=$(curl -s -o /tmp/fab_response.json -w "%{http_code}" -X POST \
         "${BACKEND_URL}/organizations/${ORGANIZATION_ID}/fabs" \
         -H "Authorization: Bearer ${SUPABASE_SERVICE_KEY}" \
         -H "Content-Type: multipart/form-data" \
         -F "file=@${fab_file}" \
+        -F "name=${FAB_NAME}" \
+        -F "description=${FAB_DESCRIPTION:-}" \
         -F "fabHash=${fab_hash}" \
-        -F "fabVersion=${fab_version}"
+        -F "version=${fab_version}" \
+        -F "isPublic=${IS_PUBLIC:-false}")
+
+    if [ "$http_code" -eq 200 ] || [ "$http_code" -eq 201 ]; then
+        echo "FAB uploaded successfully"
+        jq '.' /tmp/fab_response.json
+    else
+        echo "Failed to upload FAB. HTTP $http_code"
+        cat /tmp/fab_response.json
+        exit 1
+    fi
 }
 
 main() {
