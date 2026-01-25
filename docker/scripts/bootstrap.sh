@@ -10,6 +10,7 @@ CA_FILE="${CERTS_DIR}/ca.crt"
 CSR_FILE="${CERTS_DIR}/node.csr"
 EC_PRIVATE_KEY="${CERTS_DIR}/ec_private.key"
 EC_PUBLIC_KEY="${CERTS_DIR}/ec_private.key.pub"
+EC_PUBLIC_KEY_PEM="${CERTS_DIR}/ec_public.pem"
 
 log() { echo "[bootstrap] $*"; }
 log_error() { echo "[bootstrap] ERROR: $*" >&2; }
@@ -105,11 +106,23 @@ if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
     log "ensuring EC keys are present"
     /usr/local/bin/generate-ec-keys.sh
 
+    if [ ! -f "$EC_PUBLIC_KEY_PEM" ]; then
+      log_error "EC public key PEM file not found: $EC_PUBLIC_KEY_PEM"
+      exit 1
+    fi
+
     log "requesting certificate from backend"
+
+    EC_PUBLIC_KEY_CONTENT=$(cat "$EC_PUBLIC_KEY_PEM" | base64 -w0)
+    
+    if [ -z "$EC_PUBLIC_KEY_CONTENT" ]; then
+      log_error "EC public key content is empty after base64 encoding"
+      exit 1
+    fi
 
     EXTRA_PAYLOAD=$(jq -n \
       --arg psk "$NODE_PSK" \
-      --arg ecPublicKey "$(cat "$EC_PUBLIC_KEY")" \
+      --arg ecPublicKey "$EC_PUBLIC_KEY_CONTENT" \
       '{payload: {psk: $psk, ecPublicKey: $ecPublicKey}}' | jq -r '.payload')
 
     if request_certificate "$(cat "$CSR_FILE")" "/nodes/bootstrap" "$EXTRA_PAYLOAD"; then
