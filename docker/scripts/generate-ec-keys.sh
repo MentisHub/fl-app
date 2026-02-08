@@ -1,39 +1,40 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
+
+SCRIPT_NAME="ec-keys"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 CERTS_DIR="${CERTS_DIR:-/app/certs}"
 EC_PRIVATE_KEY="${CERTS_DIR}/ec_private.key"
 EC_PUBLIC_KEY="${CERTS_DIR}/ec_private.key.pub"
-EC_PUBLIC_KEY_PEM="${CERTS_DIR}/ec_public.pem"
 
-log() { echo "[ec-keys] $*"; }
-log_error() { echo "[ec-keys] ERROR: $*" >&2; }
+log() { echo "[$SCRIPT_NAME] $*"; }
+die() { echo "[$SCRIPT_NAME] ERROR: $*" >&2; exit 1; }
 
 generate_ec_keys() {
-  log "generating ECDSA SSH key"
+  log "generating ECDSA key pair in OpenSSH format"
   mkdir -p "$CERTS_DIR"
-  rm -f "$EC_PRIVATE_KEY" "$EC_PUBLIC_KEY" "$EC_PUBLIC_KEY_PEM"
+  rm -f "$EC_PRIVATE_KEY" "$EC_PUBLIC_KEY" "$EC_PUBLIC_KEY.pem"
+  
+  # Generate SSH key pair
   ssh-keygen -t ecdsa -b 384 -N "" -f "$EC_PRIVATE_KEY" -C ""
+  
+  # Also generate PEM format public key for registration with Flower
+  # Convert SSH public key to PEM format
+  ssh-keygen -f "$EC_PUBLIC_KEY" -e -m pkcs8 > "$EC_PUBLIC_KEY.pem"
+  
   chmod 600 "$EC_PRIVATE_KEY"
-  
-  log "converting public key to PEM format"
-  ssh-keygen -e -m PEM -f "$EC_PUBLIC_KEY" > "$EC_PUBLIC_KEY_PEM"
-  
+  chmod 644 "$EC_PUBLIC_KEY" "$EC_PUBLIC_KEY.pem"
   log "ECDSA keys generated successfully"
 }
 
 check_ec_keys() {
-  if [ -f "$EC_PRIVATE_KEY" ] && [ -f "$EC_PUBLIC_KEY" ] && [ -f "$EC_PUBLIC_KEY_PEM" ]; then
-    log "EC keys already exist"
-    return 0
-  fi
-  return 1
+  [ -f "$EC_PRIVATE_KEY" ] && [ -f "$EC_PUBLIC_KEY" ]
 }
 
-if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
-  if check_ec_keys; then
-    log "EC keys already present, skipping generation"
-  else
-    generate_ec_keys
-  fi
-fi
+check_ec_keys && {
+  log "EC keys already exist, skipping"
+  exit 0
+}
+
+generate_ec_keys

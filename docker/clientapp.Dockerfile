@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     jq \
     unzip \
     ca-certificates \
+    git \
     && rm -rf /var/lib/apt/lists/*
 
 RUN GRPC_HEALTH_PROBE_VERSION=v0.4.43 && \
@@ -16,22 +17,38 @@ RUN GRPC_HEALTH_PROBE_VERSION=v0.4.43 && \
       https://github.com/grpc-ecosystem/grpc-health-probe/releases/download/${GRPC_HEALTH_PROBE_VERSION}/grpc_health_probe-linux-amd64 && \
     chmod +x /bin/grpc_health_probe
 
-RUN pip install --no-cache-dir flwr==1.25.0
-
 RUN useradd -m -u 49999 -s /bin/bash app
 
-COPY docker/scripts/*.sh /usr/local/bin/
+WORKDIR /app
+
+COPY --chown=app:app ../flower/framework/ /app/flower-framework/
+
+RUN chown -R app:app /app
+
+USER app
+ENV HOME=/app
+
+WORKDIR /app/flower-framework
+RUN rm -rf .venv && pip install --user --no-cache-dir -e .
+
+USER root
+
+COPY --chown=app:app fl-app/docker/scripts/*.sh /usr/local/bin/
 
 RUN chmod +x /usr/local/bin/*.sh && \
     mkdir -p /app/certs && \
     mkdir -p /app/.flwr/apps && \
+    mkdir -p /app/.flwr/state && \
     chown -R app:app /app/certs && \
-    chown -R app:app /app/.flwr
+    chown -R app:app /app/.flwr && \
+    chmod -R 755 /app/.flwr
 
 USER app
-WORKDIR /app
 
-ENV PATH="/home/app/.local/bin:${PATH}"
+ENV HOME=/app \
+    PATH="/app/.local/bin:${PATH}" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
   CMD grpc_health_probe -addr=localhost:9099 || exit 1

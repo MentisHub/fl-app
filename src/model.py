@@ -3,6 +3,15 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .config import DEVICE
+from .telemetry import (
+    MetricsTimer,
+    client_batch_duration_seconds,
+    client_current_batch,
+    client_current_epoch,
+    client_total_batches,
+    client_total_epochs,
+)
+
 
 class Net(nn.Module):
     def __init__(self) -> None:
@@ -37,24 +46,35 @@ class Net(nn.Module):
         x = self.fc2(x)
         return x
 
-def train(net, trainloader, epochs: int, verbose=True):
+def train(net, trainloader, epochs: int, verbose=True, node_id: int = 0):
     criterion = torch.nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(net.parameters(), lr=0.001, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.9)
     net.train()
 
+    attributes = {"node_id": str(node_id)}
+    total_batches = len(trainloader)
+
+    client_total_epochs.set(epochs, attributes)
+    client_total_batches.set(total_batches, attributes)
+
     final_loss, final_accuracy = 0.0, 0.0
 
     for epoch in range(epochs):
+        client_current_epoch.set(epoch + 1, attributes)
+
         correct, total, epoch_loss = 0, 0, 0.0
 
-        for batch in trainloader:
-            images, labels = batch["img"].to(DEVICE), batch["label"].to(DEVICE)
-            optimizer.zero_grad()
-            outputs = net(images)
-            loss = criterion(outputs, labels)
-            loss.backward()
-            optimizer.step()
+        for batch_idx, batch in enumerate(trainloader):
+            client_current_batch.set(batch_idx + 1, attributes)
+
+            with MetricsTimer(client_batch_duration_seconds, attributes):
+                images, labels = batch["img"].to(DEVICE), batch["label"].to(DEVICE)
+                optimizer.zero_grad()
+                outputs = net(images)
+                loss = criterion(outputs, labels)
+                loss.backward()
+                optimizer.step()
 
             epoch_loss += loss
             total += labels.size(0)

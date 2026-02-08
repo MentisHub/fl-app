@@ -1,9 +1,9 @@
 ```sh
-docker build -f docker/serverapp.Dockerfile -t mentishub/fl-serverapp:latest .
+docker build -f fl-app/docker/serverapp.Dockerfile -t mentishub/fl-serverapp:latest .
 ```
 
 ```sh
-docker build -f docker/clientapp.Dockerfile -t mentishub/fl-clientapp:latest .
+docker build -f fl-app/docker/clientapp.Dockerfile -t mentishub/fl-clientapp:latest .
 ```
 
 ```sh
@@ -12,11 +12,11 @@ FAB_NAME='FedAvg PyTorch Example' FAB_DESCRIPTION='Default FedAvg implementation
 
 
 ```
-HxBFdneKcGBFD881D4lECUHm5S6gyjGjxgxX4EgQm2U
 docker run \
   --name supernode-1 \
   --network mentishub-network \
-  -e NODE_PSK="peyk53jtkvbo7awgmy3ldunty4.qb4AtPwyLTXhN7hSf_9QDg" \
+  -e NODE_PSK="ejspwrag2fbnvghnqk3y6zkcua.2d2-9boKKKSFM73Go1OZlw" \
+  -e OTEL_EXPORTER_OTLP_ENDPOINT="otel-collector:4318" \
   -v client-1-certs:/app/certs \
   mentishub/fl-clientapp:latest \
   flower-supernode \
@@ -27,11 +27,11 @@ docker run \
   --auth-supernode-private-key /app/certs/ec_private.key \
   --node-config 'partition-id=0'
 
-SbhadohrKEWsntOQisqPKrvPcLo5N5H2nZPSvqVkMY8
 docker run \
   --name supernode-2 \
   --network mentishub-network \
-  -e NODE_PSK="peyk53jtkvbo7awgmy3ldunty4.a-qbTXdWpMpfwx_f7DWRdg" \
+  -e NODE_PSK="2ef4lytrdre6zahq6iwwhppan4.ASAwTpitml7pkMIFvtVVsA" \
+  -e OTEL_EXPORTER_OTLP_ENDPOINT="otel-collector:4318" \
   -v client-2-certs:/app/certs \
   mentishub/fl-clientapp:latest \
   flower-supernode \

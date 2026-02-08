@@ -1,156 +1,85 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
 
-BACKEND_URL="${BACKEND_URL:-https://platform-backend:3000}"
-CERTS_DIR="${CERTS_DIR:-/app/certs}"
+SCRIPT_NAME="fab-download"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/common.sh"
+
 FAB_INSTALL_DIR="${FAB_INSTALL_DIR:-/app/.flwr/apps}"
 
-CERT_FILE="${CERTS_DIR}/node.crt"
-KEY_FILE="${CERTS_DIR}/node.key"
-CA_FILE="${CERTS_DIR}/ca.crt"
-
-log() { echo "[fab-download] $*"; }
-log_error() { echo "[fab-download] ERROR: $*" >&2; }
-
-wait_for_certificates() {
-  log "waiting for certificates..."
-  MAX_WAIT=60
-  WAITED=0
-
-  while [ $WAITED -lt $MAX_WAIT ]; do
-    if [ -f "$CERT_FILE" ] && [ -f "$KEY_FILE" ] && [ -f "$CA_FILE" ]; then
-      log "certificates found"
-      return 0
-    fi
-    sleep 1
-    WAITED=$((WAITED + 1))
-  done
-
-  log_error "certificates not found after ${MAX_WAIT}s"
-  return 1
-}
-
 download_fab_package() {
-  local ENDPOINT="$1"
+  local token
+  token=$(get_access_token) || die "token not found"
 
-  TMP_RESPONSE=$(mktemp)
-  TMP_STDERR=$(mktemp)
-
-  HTTP_STATUS=$(curl -k -sS \
-    -w "%{http_code}" \
-    -o "$TMP_RESPONSE" \
-    --cert "$CERT_FILE" \
-    --key "$KEY_FILE" \
-    --cacert "$CA_FILE" \
-    -X GET "${BACKEND_URL}${ENDPOINT}" \
-    --max-time 30 2>"$TMP_STDERR")
-
-  CURL_EXIT=$?
-
-  if [ $CURL_EXIT -ne 0 ]; then
-    log_error "curl failed with exit code $CURL_EXIT"
-    cat "$TMP_STDERR" >&2
-    rm -f "$TMP_RESPONSE" "$TMP_STDERR"
-    return 1
-  fi
-
-  if [ "$HTTP_STATUS" -ne 200 ]; then
-    if [ "$HTTP_STATUS" -eq 404 ]; then
-      log "no active training run assigned to this node"
-    else
-      log_error "failed to download (HTTP $HTTP_STATUS)"
-      cat "$TMP_RESPONSE" >&2
-    fi
-    rm -f "$TMP_RESPONSE" "$TMP_STDERR"
-    return 1
-  fi
-
-  rm -f "$TMP_STDERR"
-  cat "$TMP_RESPONSE"
-  rm -f "$TMP_RESPONSE"
-  return 0
+  api_call GET "$1" "" "Node $token" 2>/dev/null || return 1
 }
 
-extract_fab() {
-  local FAB_CONTENT_B64="$1"
-  local FAB_DIR="$2"
-  local FED_NAME="$3"
+extract_and_install_fab() {
+  local content="$1"
+  local dir="$2"
+  local fed_name="$3"
 
-  mkdir -p "$FAB_DIR"
-  echo "$FAB_CONTENT_B64" | base64 -d > "${FAB_DIR}.fab"
+  [ -z "$content" ] || [ "$content" = "null" ] && die "FAB content is null"
 
-  log "extracting FAB to ${FAB_DIR}"
-  cd "$FAB_DIR"
-  unzip -o -q "${FAB_DIR}.fab"
-  rm -f "${FAB_DIR}.fab"
+  mkdir -p "$dir"
+  local zip="${dir}/fab.zip"
 
-  cat <<EOF >> pyproject.toml
+  echo "$content" | base64 -d > "$zip"
+  [ -s "$zip" ] || die "failed to decode FAB content"
 
-[tool.flwr.federations.${FED_NAME}]
+  unzip -q -o "$zip" -d "$dir"
+  rm -f "$zip"
+
+  [ -f "${dir}/pyproject.toml" ] || die "pyproject.toml not found"
+
+  cat <<EOF >> "${dir}/pyproject.toml"
+
+[tool.flwr.federations.${fed_name}]
 address = "superlink:9093"
 root-certificates = "ca.crt"
 EOF
 
-  ln -sf "$CA_FILE" "${FAB_DIR}/ca.crt"
+  log "installing dependencies"
+  (cd "$dir" && pip install --no-cache-dir -e . > /dev/null 2>&1) || die "dependency installation failed"
+  
+  log "marking node as ready"
+  local token
+  token=$(get_access_token) || die "token not found"
+  api_call POST "/nodes/ready" "{}" "Node $token" || log "WARNING: failed to mark node as ready"
 }
 
-install_dependencies() {
-  local FAB_DIR="$1"
+download_and_install_initial_fab() {
+  log "downloading initial FAB"
 
-  if [ ! -f "${FAB_DIR}/pyproject.toml" ]; then
-    log "no pyproject.toml found, skipping dependency installation"
+  local response
+  response=$(download_fab_package "/fabs/node/package") || {
+    log "no FAB available, waiting for assignment"
     return 0
-  fi
+  }
 
-  log "installing FAB dependencies from ${FAB_DIR}/pyproject.toml"
+  local hash version publisher name content fed_name
+  hash=$(echo "$response" | jq -r '.fabHash')
+  version=$(echo "$response" | jq -r '.version')
+  publisher=$(echo "$response" | jq -r '.publisherName')
+  name=$(echo "$response" | jq -r '.name')
+  content=$(echo "$response" | jq -r '.content')
+  fed_name=$(echo "$response" | jq -r '.federationName')
 
-  if pip install \
-    --no-cache-dir \
-    --prefer-binary \
-    --extra-index-url https://download.pytorch.org/whl/cpu \
-    "${FAB_DIR}" 2>&1; then
-    log "FAB dependencies installed successfully"
-  else
-    log_error "failed to install FAB dependencies"
-    return 1
-  fi
+  [ -z "$hash" ] || [ "$hash" = "null" ] && {
+    log "no FAB available, waiting for assignment"
+    return 0
+  }
 
-  return 0
+  [ -z "$fed_name" ] || [ "$fed_name" = "null" ] && die "federation name is null"
+
+  log "installing ${publisher}.${name}.${version}.${hash}"
+
+  local dir="${FAB_INSTALL_DIR}/${publisher}.${name}.${version}.${hash}"
+  extract_and_install_fab "$content" "$dir" "$fed_name"
+
+  log "FAB installed for federation: ${fed_name}"
 }
 
 if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
-  log "starting FAB download and installation"
-
-  wait_for_certificates || exit 1
-
-  if ! RESPONSE=$(download_fab_package "/fabs/node/package"); then
-    log "no FAB available, node will wait for assignment"
-    exit 0
-  fi
-
-  FAB_HASH=$(echo "$RESPONSE" | jq -r '.fabHash')
-  FAB_VERSION=$(echo "$RESPONSE" | jq -r '.version')
-  FAB_PUBLISHER=$(echo "$RESPONSE" | jq -r '.publisherName')
-  FAB_NAME=$(echo "$RESPONSE" | jq -r '.name')
-  FAB_CONTENT_B64=$(echo "$RESPONSE" | jq -r '.content')
-  FED_NAME=$(echo "$RESPONSE" | jq -r '.federationName')
-
-  if [ -z "$FAB_HASH" ] || [ "$FAB_HASH" = "null" ]; then
-    log "no FAB available, node will wait for assignment"
-    exit 0
-  fi
-
-  if [ -z "$FED_NAME" ] || [ "$FED_NAME" = "null" ]; then
-    log_error "federation name is null or empty"
-    exit 1
-  fi
-
-  log "FAB info: ${FAB_PUBLISHER}.${FAB_NAME}.${FAB_VERSION}.${FAB_HASH}"
-
-  FAB_DIR="${FAB_INSTALL_DIR}/${FAB_PUBLISHER}.${FAB_NAME}.${FAB_VERSION}.${FAB_HASH}"
-
-  extract_fab "$FAB_CONTENT_B64" "$FAB_DIR" "$FED_NAME" || exit 1
-  install_dependencies "$FAB_DIR" || exit 1
-
-  log "FAB download and installation completed for federation: ${FED_NAME}"
+  download_and_install_initial_fab
 fi
