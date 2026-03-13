@@ -32,6 +32,7 @@ WORKDIR /app/flower-framework
 RUN rm -rf .venv && pip install --user --no-cache-dir -e .
 
 USER root
+
 COPY --chown=app:app fl-app/docker/scripts/*.sh /usr/local/bin/
 
 RUN chmod +x /usr/local/bin/*.sh && \
@@ -53,4 +54,3 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
   CMD grpc_health_probe -addr=localhost:9099 || exit 1
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["flower-superexec"]

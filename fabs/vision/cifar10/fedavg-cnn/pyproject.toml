@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fedavg-cnn"
+version = "0.1.0"
+description = "Federated learning with FedAvg strategy and CNN model on CIFAR-10"
+license = "Apache-2.0"
+requires-python = ">=3.10,<3.15"
+dependencies = [
+    "flwr>=1.27.0,<2.0.0",
+    "flwr-datasets>=0.6.0,<0.7.0",
+    "torch>=2.10.0,<3.0.0",
+    "torchvision>=0.25.0,<1.0.0",
+    "opentelemetry-api>=1.40.0",
+    "opentelemetry-sdk>=1.40.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.40.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.flwr.app]
+publisher = "MentisHub"
+
+[tool.flwr.app.components]
+serverapp = "src.server:app"
+clientapp = "src.client:app"
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+reportUnknownVariableType = false
+reportUnknownMemberType = false
+reportUnknownArgumentType = false
+
+[tool.flwr.app.config]
+num-rounds = 10
+fraction-fit = 0.8
+fraction-evaluate = 0.5
+min-fit-clients = 2
+min-evaluate-clients = 2
+min-available-clients = 2
+num-epochs = 1
+batch-size = 32
+num-clients = 10

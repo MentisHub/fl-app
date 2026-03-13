@@ -5,7 +5,8 @@ SCRIPT_NAME="bootstrap"
 source "$(dirname "$0")/common.sh"
 
 EC_PUBLIC_KEY_PEM_FILE="$CERTS_DIR/ec_private.key.pub.pem"
-CA_FILE="/home/app/.flwr/certificates/ca.crt"
+CA_DIR="/home/app/.flwr/certificates"
+CA_FILE="$CA_DIR/ca.crt"
 
 [ -f "$CLIENT_CERT_FILE" ] && [ -f "$CA_FILE" ] && { log "already activated"; exit 0; }
 [ -z "${NODE_PSK:-}" ] && die "NODE_PSK not set"
@@ -14,7 +15,6 @@ CA_FILE="/home/app/.flwr/certificates/ca.crt"
 NODE_ID="${NODE_PSK%%.*}"
 echo "$NODE_ID" > "$NODE_ID_FILE"
 
-# Read PEM public key and encode as base64 (single line)
 EC_PUBLIC_KEY=$(cat "$EC_PUBLIC_KEY_PEM_FILE" | base64 -w 0 2>/dev/null || cat "$EC_PUBLIC_KEY_PEM_FILE" | base64)
 
 log "activating..."
@@ -28,7 +28,6 @@ ROOT_CA=$(echo "$response" | jq -r '.rootCa')
 
 save_cert "$CLIENT_CERT"
 
-CA_DIR="/home/app/.flwr/certificates"
 mkdir -p "$CA_DIR"
 printf '%s\n' "$ROOT_CA" > "$CA_DIR/ca.crt"
 chmod 644 "$CA_DIR/ca.crt"

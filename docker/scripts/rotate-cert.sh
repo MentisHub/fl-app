@@ -11,7 +11,7 @@ NAMESPACE="mentishub"
 [ -f "$EC_PRIVATE_KEY" ] || die "EC private key not found"
 
 NODE_ID=$(cat "$NODE_ID_FILE")
-CHALLENGE="$NODE_ID:$(date +%s):$(head -c 16 /dev/urandom | xxd -p)"
+CHALLENGE="$NODE_ID:$(date +%s):$(openssl rand -hex 16)"
 
 log "creating signature..."
 printf '%s' "$CHALLENGE" > /tmp/challenge.txt

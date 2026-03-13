@@ -16,17 +16,12 @@ generate_ec_keys() {
   mkdir -p "$CERTS_DIR"
   rm -f "$EC_PRIVATE_KEY" "$EC_PUBLIC_KEY" "$EC_PUBLIC_KEY.pem" "$EC_PRIVATE_KEY_PKCS8"
 
-  # Generate SSH key pair (OpenSSH format — used by ssh-keygen -Y sign for rotate-cert.sh)
   ssh-keygen -t ecdsa -b 384 -N "" -f "$EC_PRIVATE_KEY" -C ""
-
-  # Export PEM public key for Flower registration and cert issuance
   ssh-keygen -f "$EC_PUBLIC_KEY" -e -m pkcs8 > "$EC_PUBLIC_KEY.pem"
 
-  # Export private key in PKCS#8 PEM format for curl mTLS (OpenSSH format not supported by curl/openssl)
-  # Use a temp copy to preserve the original OpenSSH private key for ssh-keygen -Y sign
   cp "$EC_PRIVATE_KEY" /tmp/ec_temp_key
   chmod 600 /tmp/ec_temp_key
-  ssh-keygen -p -N "" -m pem -f /tmp/ec_temp_key -q  # OpenSSH → SEC1 PEM (in-place)
+  ssh-keygen -p -N "" -m pem -f /tmp/ec_temp_key -q
   openssl pkcs8 -topk8 -nocrypt -in /tmp/ec_temp_key -out "$EC_PRIVATE_KEY_PKCS8"
   rm -f /tmp/ec_temp_key
 

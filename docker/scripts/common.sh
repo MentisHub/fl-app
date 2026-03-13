@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 CERTS_DIR="${CERTS_DIR:-/app/certs}"
-BACKEND_URL="${BACKEND_URL:-http://platform-backend:3000}"
+BACKEND_URL="${BACKEND_URL:-http://platform-backend:3000/v1}"
 
 CLIENT_CERT_FILE="$CERTS_DIR/node.crt"
 EC_PRIVATE_KEY_PKCS8="$CERTS_DIR/ec_private.key.pkcs8.pem"
