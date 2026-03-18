@@ -91,6 +91,18 @@ def _weighted_average(metrics: List[Tuple[int, Metrics]]) -> Metrics:
     return {"accuracy": sum(n * float(m["accuracy"]) for n, m in metrics) / total}
 
 
+def _fit_weighted_average(metrics: List[Tuple[int, Metrics]]) -> Metrics:
+    total = sum(n for n, _ in metrics)
+    result: Metrics = {}
+    if total == 0:
+        return result
+    for key in ("train_loss", "train_accuracy"):
+        values = [(n, float(m[key])) for n, m in metrics if key in m]
+        if values:
+            result[key] = sum(n * v for n, v in values) / total
+    return result
+
+
 def server_fn(context: Context) -> ServerAppComponents:
     cfg = context.run_config
     set_metrics_context({"run_id": str(context.run_id)})
@@ -107,6 +119,7 @@ def server_fn(context: Context) -> ServerAppComponents:
         min_fit_clients=int(cfg["min-fit-clients"]),
         min_evaluate_clients=int(cfg["min-evaluate-clients"]),
         min_available_clients=int(cfg["min-available-clients"]),
+        fit_metrics_aggregation_fn=_fit_weighted_average,
         evaluate_metrics_aggregation_fn=_weighted_average,
         initial_parameters=initial_params,
     )

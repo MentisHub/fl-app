@@ -1,61 +1,44 @@
 # CLAUDE.md — fl-app/
 
-Multi-FAB federated learning monorepo. Python 3.10–3.14, Flower 1.25, PyTorch 2.9.
+Multi-FAB federated learning application.
 
 ## Structure
 
-```
-packages/fl-base/     — shared base package (telemetry, client, server, config)
-fabs/cnn-cifar10/     — CNN on CIFAR-10 FAB
-docker/
-  base.Dockerfile     — base image: Flower framework + fl-base + torch + scripts
-  scripts/            — bootstrap.sh, rotate-cert.sh, entrypoint.sh, common.sh
-```
+| Component | Purpose |
+|---|---|
+| fabs/vision/cifar10/fedavg-cnn/ | CNN FedAvg on CIFAR-10 FAB implementation |
+| docker/Dockerfile | Base image with Flower + PyTorch + scripts |
+| docker/scripts/ | Bootstrap, cert rotation, entrypoint |
 
-## Adding a new FAB
+## Docker Deployment
 
-1. Create `fabs/<name>/src` with `model.py`, `dataset.py`, `client.py`, `server.py`
-2. Add `pyproject.toml` with `[tool.flwr.app.components]` pointing to your `client:app` and `server:app`
-3. Depend on `fl-base` — use `BaseFlowerClient`, `TelemetryFedAvg`, `MetricsTimer`
-4. Build with `flwr build` from the FAB directory
+**Single image for all FABs**: FAB code distributed by SuperLink at runtime.
 
-## Docker
+Build: `docker build -f fl-app/docker/Dockerfile -t mentishub/fl-app:latest .`
 
-One shared image for all FABs — FAB code is distributed by Flower SuperLink at runtime.
+**SuperExec** (ServerApp): Platform starts via dockerode with flower-superexec
 
+**SuperNode** (ClientApp): Manual/orchestrated start with PSK injection:
 ```bash
-docker build -f fl-app/docker/Dockerfile -t mentishub/fl-app:latest .
-```
-
-**SuperExec** (ServerApp): started by platform via `dockerode`, CMD `flower-superexec`
-**SuperNode** (ClientApp): started manually or by orchestration with `NODE_PSK` injected:
-```bash
-docker run \
-  --name supernode-1 \
-  --network mentishub-network \
+docker run --name supernode-1 --network mentishub-network \
   -e NODE_PSK="<psk>" \
-  -e OTEL_EXPORTER_OTLP_ENDPOINT="otel-collector:4318" \
-  -v client-1-certs:/app/certs \
-  mentishub/fl-app:latest \
-  flower-supernode \
-  --superlink superlink:9092 \
+  -v client-1-certs:/app/certs mentishub/fl-app:latest \
+  flower-supernode --superlink superlink:9092 \
   --root-certificates /home/app/.flwr/certificates/ca.crt \
   --auth-supernode-private-key /app/certs/ec_private.key
 ```
 
-## Key Files
-```
-docker/scripts/
-  bootstrap.sh        # PSK → POST /nodes/activate → mTLS cert
-  rotate-cert.sh      # cert rotation via EC signature challenge
-  entrypoint.sh       # runs bootstrap then flower-supernode
-  common.sh           # shared bash helpers
-```
+## Adding New FAB
+
+1. Create `fabs/vision/<dataset>/<algorithm>/src` with client.py, server.py, task.py, telemetry.py
+2. Build with `flwr build` from FAB directory
+
+## Bootstrap Flow
+
+1. `entrypoint.sh` → `bootstrap.sh` (PSK → POST `/nodes/activate` → mTLS cert)
+2. After bootstrap: **no HTTP to platform**, only mTLS to SuperLink
+3. Cert TTL: 7 days → `rotate-cert.sh` via EC signature challenge
 
 ## Constraints
 
-- **Config:** all `os.environ` reads in `fl_base/config.py` only
-- **Telemetry:** new strategies must extend `TelemetryFedAvg` from `fl_base.server`
-- **Types:** `basedpyright` in `standard` mode — type hints required on all signatures
-- **Bootstrap:** `entrypoint.sh` runs bootstrap before connecting to SuperLink. After bootstrap, no further HTTP to platform — only mTLS to SuperLink. Cert TTL: 7 days
-- **`partition-id`** in `context.node_config` identifies which data partition this node trains on
+- **Types:** `basedpyright` standard mode, type hints required on all signatures

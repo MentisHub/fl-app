@@ -19,8 +19,6 @@ from .telemetry import (
     client_batch_duration,
     client_current_batch,
     client_current_epoch,
-    client_total_batches,
-    client_total_epochs,
 )
 
 DEVICE: str = "cuda" if is_available() else "cpu"

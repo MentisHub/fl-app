@@ -28,6 +28,9 @@ publisher = "MentisHub"
 serverapp = "src.server:app"
 clientapp = "src.client:app"
 
+[tool.mentishub]
+tags = ["vision", "cifar10", "cnn", "fedavg", "pytorch"]
+
 [tool.basedpyright]
 typeCheckingMode = "standard"
 reportMissingTypeStubs = false
