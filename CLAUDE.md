@@ -21,7 +21,7 @@ Build: `docker build -f fl-app/docker/Dockerfile -t mentishub/fl-app:latest .`
 **SuperNode** (ClientApp): Manual/orchestrated start with PSK injection:
 ```bash
 docker run --name supernode-1 --network mentishub-network \
-  -e NODE_PSK="<psk>" \
+  -e NODE_PSK="<psk>" -e OTEL_EXPORTER_OTLP_ENDPOINT="otel-collector:4318" \
   -v client-1-certs:/app/certs mentishub/fl-app:latest \
   flower-supernode --superlink superlink:9092 \
   --root-certificates /home/app/.flwr/certificates/ca.crt \
