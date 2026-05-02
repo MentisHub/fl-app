@@ -1,7 +1,9 @@
+import random
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from flwr_datasets import FederatedDataset
+from flwr_datasets.partitioner import DirichletPartitioner
 from torch import Tensor
 from torch.cuda import is_available
 from torch.utils.data import DataLoader
@@ -116,17 +118,35 @@ _TEST_TRANSFORMS = Compose([
 ])
 
 
-def load_data(partition_id: int, num_clients: int, batch_size: int) -> tuple[DataLoader, DataLoader]:
+def load_data(
+    partition_id: int, num_clients: int, batch_size: int, corrupt: bool = False
+) -> tuple[DataLoader, DataLoader]:
     global _fds
     if _fds is None:
-        _fds = FederatedDataset(dataset="cifar10", partitioners={"train": num_clients})
+        partitioner = DirichletPartitioner(
+            num_partitions=num_clients,
+            partition_by="label",
+            alpha=0.5,
+            min_partition_size=10,
+            self_balancing=True,
+            seed=42,
+        )
+        _fds = FederatedDataset(dataset="cifar10", partitioners={"train": partitioner})
 
     partition = _fds.load_partition(partition_id)
     split = partition.train_test_split(test_size=0.2, seed=42)
 
-    train_data = split["train"].with_transform(
+    def _corrupt_transform(b: dict) -> dict:
+        return {
+            **b,
+            "img": [_TRAIN_TRANSFORMS(img) for img in b["img"]],
+            "label": [random.randint(0, 9) for _ in b["label"]],
+        }
+
+    train_transform = _corrupt_transform if corrupt else (
         lambda b: {**b, "img": [_TRAIN_TRANSFORMS(img) for img in b["img"]]}
     )
+    train_data = split["train"].with_transform(train_transform)
     val_data = split["test"].with_transform(
         lambda b: {**b, "img": [_TEST_TRANSFORMS(img) for img in b["img"]]}
     )

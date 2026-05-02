@@ -36,10 +36,11 @@ class FlowerClient(NumPyClient):
         num_epochs: int,
         batch_size: int,
         num_clients: int,
+        corrupt: bool = False,
     ) -> None:
         self.net = net
         self.num_epochs = num_epochs
-        self.trainloader, self.valloader = load_data(partition_id, num_clients, batch_size)
+        self.trainloader, self.valloader = load_data(partition_id, num_clients, batch_size, corrupt)
 
     def get_parameters(self, config: dict[str, Scalar]) -> NDArrays:
         return get_parameters(self.net)
@@ -73,6 +74,9 @@ def client_fn(context: Context) -> Client:
     partition_id = int(context.node_config["partition-id"])
     set_metrics_context({"node_id": str(context.node_id), "run_id": str(context.run_id)})
 
+    corrupt_partition_id = int(cfg.get("corrupt-partition-id", -1))
+    corrupt = partition_id == corrupt_partition_id
+
     net = Net().to(DEVICE)
     return FlowerClient(
         net=net,
@@ -80,6 +84,7 @@ def client_fn(context: Context) -> Client:
         num_epochs=int(cfg["num-epochs"]),
         batch_size=int(cfg["batch-size"]),
         num_clients=int(cfg["num-clients"]),
+        corrupt=corrupt,
     ).to_client()
 
 
