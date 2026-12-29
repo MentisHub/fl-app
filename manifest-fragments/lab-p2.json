@@ -1,0 +1,16 @@
+{
+  "captured_at": "2026-09-27T13:34:42.460235+00:00",
+  "profile_label": "lab-p2",
+  "resources": {
+    "cgroup_cpu_limit_cores": null,
+    "cgroup_memory_limit_bytes": null,
+    "logical_cpu_count": 24
+  },
+  "schema_version": 1,
+  "system": {
+    "architecture": "x86_64",
+    "os": "Linux",
+    "python_version": "3.12.3",
+    "release": "5.15.146.1-microsoft-standard-WSL2"
+  }
+}

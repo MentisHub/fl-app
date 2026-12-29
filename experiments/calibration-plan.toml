@@ -1,0 +1,41 @@
+[plan]
+name = "flower-observability-c3-cadence-calibration"
+repetitions = 1
+seed-base = 12046
+
+[images]
+native = "sha256:b068933367d212ef9e74c8b3d989ec3a9c0926fb7a24bcb9ece85814bfc6edcb"
+observability = "sha256:e7344af1cc97302b73f7d156d007d318e302156b9c84c5fdf4f7f219299c12ba"
+
+[training]
+dataset = "cifar10"
+model = "cnn"
+num-rounds = 10
+num-clients = 3
+min-fit-clients = 3
+min-evaluate-clients = 3
+min-available-clients = 3
+num-epochs = 1
+batch-size = 32
+partitioner = "dirichlet"
+partition-alpha = 0.5
+
+[scenarios.normal]
+experiment-scenario = "normal"
+
+[scenarios.label-corruption]
+experiment-scenario = "label_corruption"
+corrupt-partition-id = 2
+corrupt-label-fraction = 1.0
+
+[scenarios.client-delay]
+experiment-scenario = "client_delay"
+delay-partition-id = 1
+fit-delay-seconds = 60.0
+evaluate-delay-seconds = 60.0
+
+[scenarios.client-failure]
+experiment-scenario = "client_failure"
+failure-partition-id = 0
+failure-phase = "fit"
+failure-round = 1

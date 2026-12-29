@@ -32,7 +32,7 @@ ROOT_CA=$(echo "$response" | jq -r '.rootCa')
 save_cert "$CLIENT_CERT"
 
 if [ -n "$ROOT_CA" ] && [ "$ROOT_CA" != "null" ]; then
-  printf '%s\n' "$ROOT_CA" > "/home/app/.flwr/certificates/ca.crt"
+  printf '%s\n' "$ROOT_CA" > "$CERTS_DIR/ca.crt"
 fi
 
 log "certificate rotated successfully"

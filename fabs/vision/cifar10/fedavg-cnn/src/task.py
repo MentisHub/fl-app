@@ -25,6 +25,7 @@ from .telemetry import (
 
 DEVICE: str = "cuda" if is_available() else "cpu"
 
+
 class Net(nn.Module):
     def __init__(self) -> None:
         super().__init__()
@@ -50,6 +51,7 @@ class Net(nn.Module):
         x = F.relu(self.fc1(x))
         x = self.dropout_fc(x)
         return self.fc2(x)
+
 
 def train(net: Net, trainloader: DataLoader, epochs: int) -> tuple[float, float]:
     criterion = nn.CrossEntropyLoss()
@@ -102,49 +104,78 @@ def test(net: Net, testloader: DataLoader) -> tuple[float, float]:
     loss /= len(testloader)
     return loss, correct / total
 
+
 _fds: FederatedDataset | None = None
 
-_TRAIN_TRANSFORMS = Compose([
-    RandomHorizontalFlip(p=0.5),
-    RandomRotation(10),
-    ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1),
-    ToTensor(),
-    Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
-])
+_TRAIN_TRANSFORMS = Compose(
+    [
+        RandomHorizontalFlip(p=0.5),
+        RandomRotation(10),
+        ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1),
+        ToTensor(),
+        Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
+    ]
+)
 
-_TEST_TRANSFORMS = Compose([
-    ToTensor(),
-    Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
-])
+_TEST_TRANSFORMS = Compose(
+    [
+        ToTensor(),
+        Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
+    ]
+)
 
 
 def load_data(
-    partition_id: int, num_clients: int, batch_size: int, corrupt: bool = False
+    partition_id: int,
+    num_clients: int,
+    batch_size: int,
+    dataset: str = "cifar10",
+    partition_alpha: float = 0.5,
+    corrupt: bool = False,
+    corrupt_label_fraction: float = 1.0,
+    seed: int = 42,
 ) -> tuple[DataLoader, DataLoader]:
     global _fds
     if _fds is None:
+        if dataset not in ("cifar10", "uoft-cs/cifar10"):
+            raise ValueError("dataset must be cifar10")
+        if partition_alpha <= 0:
+            raise ValueError("partition-alpha must be greater than zero")
         partitioner = DirichletPartitioner(
             num_partitions=num_clients,
             partition_by="label",
-            alpha=0.5,
+            alpha=partition_alpha,
             min_partition_size=10,
             self_balancing=True,
             seed=42,
         )
-        _fds = FederatedDataset(dataset="cifar10", partitioners={"train": partitioner})
+        # Newer `huggingface_hub` releases require a namespaced repository id.
+        hf_dataset = "uoft-cs/cifar10" if dataset == "cifar10" else dataset
+        _fds = FederatedDataset(dataset=hf_dataset, partitioners={"train": partitioner})
 
     partition = _fds.load_partition(partition_id)
     split = partition.train_test_split(test_size=0.2, seed=42)
+
+    label_rng = random.Random(seed + partition_id)
 
     def _corrupt_transform(b: dict) -> dict:
         return {
             **b,
             "img": [_TRAIN_TRANSFORMS(img) for img in b["img"]],
-            "label": [random.randint(0, 9) for _ in b["label"]],
+            "label": [
+                (
+                    (label + 1) % 10
+                    if label_rng.random() < corrupt_label_fraction
+                    else label
+                )
+                for label in b["label"]
+            ],
         }
 
-    train_transform = _corrupt_transform if corrupt else (
-        lambda b: {**b, "img": [_TRAIN_TRANSFORMS(img) for img in b["img"]]}
+    train_transform = (
+        _corrupt_transform
+        if corrupt
+        else (lambda b: {**b, "img": [_TRAIN_TRANSFORMS(img) for img in b["img"]]})
     )
     train_data = split["train"].with_transform(train_transform)
     val_data = split["test"].with_transform(
@@ -152,6 +183,11 @@ def load_data(
     )
 
     return (
-        DataLoader(train_data, batch_size=batch_size, shuffle=True),
+        DataLoader(
+            train_data,
+            batch_size=batch_size,
+            shuffle=True,
+            generator=torch.Generator().manual_seed(seed + partition_id),
+        ),
         DataLoader(val_data, batch_size=batch_size),
     )

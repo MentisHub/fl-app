@@ -5,10 +5,12 @@ SCRIPT_NAME="bootstrap"
 source "$(dirname "$0")/common.sh"
 
 EC_PUBLIC_KEY_PEM_FILE="$CERTS_DIR/ec_private.key.pub.pem"
-CA_DIR="/home/app/.flwr/certificates"
-CA_FILE="$CA_DIR/ca.crt"
+CA_FILE="$CERTS_DIR/ca.crt"
 
-[ -f "$CLIENT_CERT_FILE" ] && [ -f "$CA_FILE" ] && { log "already activated"; exit 0; }
+if [ -f "$CLIENT_CERT_FILE" ] && [ -f "$CA_FILE" ]; then
+  log "already activated"
+  exit 0
+fi
 [ -z "${NODE_PSK:-}" ] && die "NODE_PSK not set"
 [ -f "$EC_PUBLIC_KEY_PEM_FILE" ] || die "EC public key PEM not found"
 
@@ -66,8 +68,8 @@ ROOT_CA=$(echo "$response" | jq -r '.rootCa')
 
 save_cert "$CLIENT_CERT"
 
-mkdir -p "$CA_DIR"
-printf '%s\n' "$ROOT_CA" > "$CA_DIR/ca.crt"
-chmod 644 "$CA_DIR/ca.crt"
+mkdir -p "$CERTS_DIR"
+printf '%s\n' "$ROOT_CA" > "$CA_FILE"
+chmod 644 "$CA_FILE"
 
 log "activated successfully (certificate valid 7 days)"

@@ -1,0 +1,2570 @@
+{
+  "cells": [
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r03",
+      "order_within_pair": 1,
+      "repetition": 3,
+      "scenario": "label-corruption",
+      "seed": 2028
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r03",
+      "order_within_pair": 2,
+      "repetition": 3,
+      "scenario": "label-corruption",
+      "seed": 2028
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r03",
+      "order_within_pair": 3,
+      "repetition": 3,
+      "scenario": "label-corruption",
+      "seed": 2028
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r03",
+      "order_within_pair": 4,
+      "repetition": 3,
+      "scenario": "label-corruption",
+      "seed": 2028
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r14",
+      "order_within_pair": 1,
+      "repetition": 14,
+      "scenario": "client-failure",
+      "seed": 2039
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r14",
+      "order_within_pair": 2,
+      "repetition": 14,
+      "scenario": "client-failure",
+      "seed": 2039
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r14",
+      "order_within_pair": 3,
+      "repetition": 14,
+      "scenario": "client-failure",
+      "seed": 2039
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r14",
+      "order_within_pair": 4,
+      "repetition": 14,
+      "scenario": "client-failure",
+      "seed": 2039
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r20",
+      "order_within_pair": 1,
+      "repetition": 20,
+      "scenario": "client-delay",
+      "seed": 2045
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r20",
+      "order_within_pair": 2,
+      "repetition": 20,
+      "scenario": "client-delay",
+      "seed": 2045
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r20",
+      "order_within_pair": 3,
+      "repetition": 20,
+      "scenario": "client-delay",
+      "seed": 2045
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r20",
+      "order_within_pair": 4,
+      "repetition": 20,
+      "scenario": "client-delay",
+      "seed": 2045
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r03",
+      "order_within_pair": 1,
+      "repetition": 3,
+      "scenario": "client-failure",
+      "seed": 2028
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r03",
+      "order_within_pair": 2,
+      "repetition": 3,
+      "scenario": "client-failure",
+      "seed": 2028
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r03",
+      "order_within_pair": 3,
+      "repetition": 3,
+      "scenario": "client-failure",
+      "seed": 2028
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r03",
+      "order_within_pair": 4,
+      "repetition": 3,
+      "scenario": "client-failure",
+      "seed": 2028
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r07",
+      "order_within_pair": 1,
+      "repetition": 7,
+      "scenario": "normal",
+      "seed": 2032
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r07",
+      "order_within_pair": 2,
+      "repetition": 7,
+      "scenario": "normal",
+      "seed": 2032
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r07",
+      "order_within_pair": 3,
+      "repetition": 7,
+      "scenario": "normal",
+      "seed": 2032
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r07",
+      "order_within_pair": 4,
+      "repetition": 7,
+      "scenario": "normal",
+      "seed": 2032
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r03",
+      "order_within_pair": 1,
+      "repetition": 3,
+      "scenario": "client-delay",
+      "seed": 2028
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r03",
+      "order_within_pair": 2,
+      "repetition": 3,
+      "scenario": "client-delay",
+      "seed": 2028
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r03",
+      "order_within_pair": 3,
+      "repetition": 3,
+      "scenario": "client-delay",
+      "seed": 2028
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r03",
+      "order_within_pair": 4,
+      "repetition": 3,
+      "scenario": "client-delay",
+      "seed": 2028
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r16",
+      "order_within_pair": 1,
+      "repetition": 16,
+      "scenario": "normal",
+      "seed": 2041
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r16",
+      "order_within_pair": 2,
+      "repetition": 16,
+      "scenario": "normal",
+      "seed": 2041
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r16",
+      "order_within_pair": 3,
+      "repetition": 16,
+      "scenario": "normal",
+      "seed": 2041
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r16",
+      "order_within_pair": 4,
+      "repetition": 16,
+      "scenario": "normal",
+      "seed": 2041
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r15",
+      "order_within_pair": 1,
+      "repetition": 15,
+      "scenario": "label-corruption",
+      "seed": 2040
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r15",
+      "order_within_pair": 2,
+      "repetition": 15,
+      "scenario": "label-corruption",
+      "seed": 2040
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r15",
+      "order_within_pair": 3,
+      "repetition": 15,
+      "scenario": "label-corruption",
+      "seed": 2040
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r15",
+      "order_within_pair": 4,
+      "repetition": 15,
+      "scenario": "label-corruption",
+      "seed": 2040
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r07",
+      "order_within_pair": 1,
+      "repetition": 7,
+      "scenario": "client-failure",
+      "seed": 2032
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r07",
+      "order_within_pair": 2,
+      "repetition": 7,
+      "scenario": "client-failure",
+      "seed": 2032
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r07",
+      "order_within_pair": 3,
+      "repetition": 7,
+      "scenario": "client-failure",
+      "seed": 2032
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r07",
+      "order_within_pair": 4,
+      "repetition": 7,
+      "scenario": "client-failure",
+      "seed": 2032
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r01",
+      "order_within_pair": 1,
+      "repetition": 1,
+      "scenario": "client-failure",
+      "seed": 2026
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r01",
+      "order_within_pair": 2,
+      "repetition": 1,
+      "scenario": "client-failure",
+      "seed": 2026
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r01",
+      "order_within_pair": 3,
+      "repetition": 1,
+      "scenario": "client-failure",
+      "seed": 2026
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r01",
+      "order_within_pair": 4,
+      "repetition": 1,
+      "scenario": "client-failure",
+      "seed": 2026
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r17",
+      "order_within_pair": 1,
+      "repetition": 17,
+      "scenario": "client-delay",
+      "seed": 2042
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r17",
+      "order_within_pair": 2,
+      "repetition": 17,
+      "scenario": "client-delay",
+      "seed": 2042
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r17",
+      "order_within_pair": 3,
+      "repetition": 17,
+      "scenario": "client-delay",
+      "seed": 2042
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r17",
+      "order_within_pair": 4,
+      "repetition": 17,
+      "scenario": "client-delay",
+      "seed": 2042
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r04",
+      "order_within_pair": 1,
+      "repetition": 4,
+      "scenario": "client-failure",
+      "seed": 2029
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r04",
+      "order_within_pair": 2,
+      "repetition": 4,
+      "scenario": "client-failure",
+      "seed": 2029
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r04",
+      "order_within_pair": 3,
+      "repetition": 4,
+      "scenario": "client-failure",
+      "seed": 2029
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r04",
+      "order_within_pair": 4,
+      "repetition": 4,
+      "scenario": "client-failure",
+      "seed": 2029
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r04",
+      "order_within_pair": 1,
+      "repetition": 4,
+      "scenario": "label-corruption",
+      "seed": 2029
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r04",
+      "order_within_pair": 2,
+      "repetition": 4,
+      "scenario": "label-corruption",
+      "seed": 2029
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r04",
+      "order_within_pair": 3,
+      "repetition": 4,
+      "scenario": "label-corruption",
+      "seed": 2029
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r04",
+      "order_within_pair": 4,
+      "repetition": 4,
+      "scenario": "label-corruption",
+      "seed": 2029
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r13",
+      "order_within_pair": 1,
+      "repetition": 13,
+      "scenario": "client-delay",
+      "seed": 2038
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r13",
+      "order_within_pair": 2,
+      "repetition": 13,
+      "scenario": "client-delay",
+      "seed": 2038
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r13",
+      "order_within_pair": 3,
+      "repetition": 13,
+      "scenario": "client-delay",
+      "seed": 2038
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r13",
+      "order_within_pair": 4,
+      "repetition": 13,
+      "scenario": "client-delay",
+      "seed": 2038
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r20",
+      "order_within_pair": 1,
+      "repetition": 20,
+      "scenario": "label-corruption",
+      "seed": 2045
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r20",
+      "order_within_pair": 2,
+      "repetition": 20,
+      "scenario": "label-corruption",
+      "seed": 2045
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r20",
+      "order_within_pair": 3,
+      "repetition": 20,
+      "scenario": "label-corruption",
+      "seed": 2045
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r20",
+      "order_within_pair": 4,
+      "repetition": 20,
+      "scenario": "label-corruption",
+      "seed": 2045
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r17",
+      "order_within_pair": 1,
+      "repetition": 17,
+      "scenario": "label-corruption",
+      "seed": 2042
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r17",
+      "order_within_pair": 2,
+      "repetition": 17,
+      "scenario": "label-corruption",
+      "seed": 2042
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r17",
+      "order_within_pair": 3,
+      "repetition": 17,
+      "scenario": "label-corruption",
+      "seed": 2042
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r17",
+      "order_within_pair": 4,
+      "repetition": 17,
+      "scenario": "label-corruption",
+      "seed": 2042
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r18",
+      "order_within_pair": 1,
+      "repetition": 18,
+      "scenario": "normal",
+      "seed": 2043
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r18",
+      "order_within_pair": 2,
+      "repetition": 18,
+      "scenario": "normal",
+      "seed": 2043
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r18",
+      "order_within_pair": 3,
+      "repetition": 18,
+      "scenario": "normal",
+      "seed": 2043
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r18",
+      "order_within_pair": 4,
+      "repetition": 18,
+      "scenario": "normal",
+      "seed": 2043
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r01",
+      "order_within_pair": 1,
+      "repetition": 1,
+      "scenario": "normal",
+      "seed": 2026
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r01",
+      "order_within_pair": 2,
+      "repetition": 1,
+      "scenario": "normal",
+      "seed": 2026
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r01",
+      "order_within_pair": 3,
+      "repetition": 1,
+      "scenario": "normal",
+      "seed": 2026
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r01",
+      "order_within_pair": 4,
+      "repetition": 1,
+      "scenario": "normal",
+      "seed": 2026
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r11",
+      "order_within_pair": 1,
+      "repetition": 11,
+      "scenario": "label-corruption",
+      "seed": 2036
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r11",
+      "order_within_pair": 2,
+      "repetition": 11,
+      "scenario": "label-corruption",
+      "seed": 2036
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r11",
+      "order_within_pair": 3,
+      "repetition": 11,
+      "scenario": "label-corruption",
+      "seed": 2036
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r11",
+      "order_within_pair": 4,
+      "repetition": 11,
+      "scenario": "label-corruption",
+      "seed": 2036
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r19",
+      "order_within_pair": 1,
+      "repetition": 19,
+      "scenario": "normal",
+      "seed": 2044
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r19",
+      "order_within_pair": 2,
+      "repetition": 19,
+      "scenario": "normal",
+      "seed": 2044
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r19",
+      "order_within_pair": 3,
+      "repetition": 19,
+      "scenario": "normal",
+      "seed": 2044
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r19",
+      "order_within_pair": 4,
+      "repetition": 19,
+      "scenario": "normal",
+      "seed": 2044
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r12",
+      "order_within_pair": 1,
+      "repetition": 12,
+      "scenario": "label-corruption",
+      "seed": 2037
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r12",
+      "order_within_pair": 2,
+      "repetition": 12,
+      "scenario": "label-corruption",
+      "seed": 2037
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r12",
+      "order_within_pair": 3,
+      "repetition": 12,
+      "scenario": "label-corruption",
+      "seed": 2037
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r12",
+      "order_within_pair": 4,
+      "repetition": 12,
+      "scenario": "label-corruption",
+      "seed": 2037
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r15",
+      "order_within_pair": 1,
+      "repetition": 15,
+      "scenario": "client-delay",
+      "seed": 2040
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r15",
+      "order_within_pair": 2,
+      "repetition": 15,
+      "scenario": "client-delay",
+      "seed": 2040
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r15",
+      "order_within_pair": 3,
+      "repetition": 15,
+      "scenario": "client-delay",
+      "seed": 2040
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r15",
+      "order_within_pair": 4,
+      "repetition": 15,
+      "scenario": "client-delay",
+      "seed": 2040
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r16",
+      "order_within_pair": 1,
+      "repetition": 16,
+      "scenario": "client-delay",
+      "seed": 2041
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r16",
+      "order_within_pair": 2,
+      "repetition": 16,
+      "scenario": "client-delay",
+      "seed": 2041
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r16",
+      "order_within_pair": 3,
+      "repetition": 16,
+      "scenario": "client-delay",
+      "seed": 2041
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r16",
+      "order_within_pair": 4,
+      "repetition": 16,
+      "scenario": "client-delay",
+      "seed": 2041
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r16",
+      "order_within_pair": 1,
+      "repetition": 16,
+      "scenario": "client-failure",
+      "seed": 2041
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r16",
+      "order_within_pair": 2,
+      "repetition": 16,
+      "scenario": "client-failure",
+      "seed": 2041
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r16",
+      "order_within_pair": 3,
+      "repetition": 16,
+      "scenario": "client-failure",
+      "seed": 2041
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r16",
+      "order_within_pair": 4,
+      "repetition": 16,
+      "scenario": "client-failure",
+      "seed": 2041
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r11",
+      "order_within_pair": 1,
+      "repetition": 11,
+      "scenario": "normal",
+      "seed": 2036
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r11",
+      "order_within_pair": 2,
+      "repetition": 11,
+      "scenario": "normal",
+      "seed": 2036
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r11",
+      "order_within_pair": 3,
+      "repetition": 11,
+      "scenario": "normal",
+      "seed": 2036
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r11",
+      "order_within_pair": 4,
+      "repetition": 11,
+      "scenario": "normal",
+      "seed": 2036
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r09",
+      "order_within_pair": 1,
+      "repetition": 9,
+      "scenario": "normal",
+      "seed": 2034
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r09",
+      "order_within_pair": 2,
+      "repetition": 9,
+      "scenario": "normal",
+      "seed": 2034
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r09",
+      "order_within_pair": 3,
+      "repetition": 9,
+      "scenario": "normal",
+      "seed": 2034
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r09",
+      "order_within_pair": 4,
+      "repetition": 9,
+      "scenario": "normal",
+      "seed": 2034
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r10",
+      "order_within_pair": 1,
+      "repetition": 10,
+      "scenario": "normal",
+      "seed": 2035
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r10",
+      "order_within_pair": 2,
+      "repetition": 10,
+      "scenario": "normal",
+      "seed": 2035
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r10",
+      "order_within_pair": 3,
+      "repetition": 10,
+      "scenario": "normal",
+      "seed": 2035
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r10",
+      "order_within_pair": 4,
+      "repetition": 10,
+      "scenario": "normal",
+      "seed": 2035
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r01",
+      "order_within_pair": 1,
+      "repetition": 1,
+      "scenario": "label-corruption",
+      "seed": 2026
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r01",
+      "order_within_pair": 2,
+      "repetition": 1,
+      "scenario": "label-corruption",
+      "seed": 2026
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r01",
+      "order_within_pair": 3,
+      "repetition": 1,
+      "scenario": "label-corruption",
+      "seed": 2026
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r01",
+      "order_within_pair": 4,
+      "repetition": 1,
+      "scenario": "label-corruption",
+      "seed": 2026
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r11",
+      "order_within_pair": 1,
+      "repetition": 11,
+      "scenario": "client-delay",
+      "seed": 2036
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r11",
+      "order_within_pair": 2,
+      "repetition": 11,
+      "scenario": "client-delay",
+      "seed": 2036
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r11",
+      "order_within_pair": 3,
+      "repetition": 11,
+      "scenario": "client-delay",
+      "seed": 2036
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r11",
+      "order_within_pair": 4,
+      "repetition": 11,
+      "scenario": "client-delay",
+      "seed": 2036
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r08",
+      "order_within_pair": 1,
+      "repetition": 8,
+      "scenario": "client-delay",
+      "seed": 2033
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r08",
+      "order_within_pair": 2,
+      "repetition": 8,
+      "scenario": "client-delay",
+      "seed": 2033
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r08",
+      "order_within_pair": 3,
+      "repetition": 8,
+      "scenario": "client-delay",
+      "seed": 2033
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r08",
+      "order_within_pair": 4,
+      "repetition": 8,
+      "scenario": "client-delay",
+      "seed": 2033
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r06",
+      "order_within_pair": 1,
+      "repetition": 6,
+      "scenario": "normal",
+      "seed": 2031
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r06",
+      "order_within_pair": 2,
+      "repetition": 6,
+      "scenario": "normal",
+      "seed": 2031
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r06",
+      "order_within_pair": 3,
+      "repetition": 6,
+      "scenario": "normal",
+      "seed": 2031
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r06",
+      "order_within_pair": 4,
+      "repetition": 6,
+      "scenario": "normal",
+      "seed": 2031
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r06",
+      "order_within_pair": 1,
+      "repetition": 6,
+      "scenario": "label-corruption",
+      "seed": 2031
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r06",
+      "order_within_pair": 2,
+      "repetition": 6,
+      "scenario": "label-corruption",
+      "seed": 2031
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r06",
+      "order_within_pair": 3,
+      "repetition": 6,
+      "scenario": "label-corruption",
+      "seed": 2031
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r06",
+      "order_within_pair": 4,
+      "repetition": 6,
+      "scenario": "label-corruption",
+      "seed": 2031
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r16",
+      "order_within_pair": 1,
+      "repetition": 16,
+      "scenario": "label-corruption",
+      "seed": 2041
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r16",
+      "order_within_pair": 2,
+      "repetition": 16,
+      "scenario": "label-corruption",
+      "seed": 2041
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r16",
+      "order_within_pair": 3,
+      "repetition": 16,
+      "scenario": "label-corruption",
+      "seed": 2041
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r16",
+      "order_within_pair": 4,
+      "repetition": 16,
+      "scenario": "label-corruption",
+      "seed": 2041
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r18",
+      "order_within_pair": 1,
+      "repetition": 18,
+      "scenario": "label-corruption",
+      "seed": 2043
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r18",
+      "order_within_pair": 2,
+      "repetition": 18,
+      "scenario": "label-corruption",
+      "seed": 2043
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r18",
+      "order_within_pair": 3,
+      "repetition": 18,
+      "scenario": "label-corruption",
+      "seed": 2043
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r18",
+      "order_within_pair": 4,
+      "repetition": 18,
+      "scenario": "label-corruption",
+      "seed": 2043
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r01",
+      "order_within_pair": 1,
+      "repetition": 1,
+      "scenario": "client-delay",
+      "seed": 2026
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r01",
+      "order_within_pair": 2,
+      "repetition": 1,
+      "scenario": "client-delay",
+      "seed": 2026
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r01",
+      "order_within_pair": 3,
+      "repetition": 1,
+      "scenario": "client-delay",
+      "seed": 2026
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r01",
+      "order_within_pair": 4,
+      "repetition": 1,
+      "scenario": "client-delay",
+      "seed": 2026
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r18",
+      "order_within_pair": 1,
+      "repetition": 18,
+      "scenario": "client-failure",
+      "seed": 2043
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r18",
+      "order_within_pair": 2,
+      "repetition": 18,
+      "scenario": "client-failure",
+      "seed": 2043
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r18",
+      "order_within_pair": 3,
+      "repetition": 18,
+      "scenario": "client-failure",
+      "seed": 2043
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r18",
+      "order_within_pair": 4,
+      "repetition": 18,
+      "scenario": "client-failure",
+      "seed": 2043
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r12",
+      "order_within_pair": 1,
+      "repetition": 12,
+      "scenario": "client-delay",
+      "seed": 2037
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r12",
+      "order_within_pair": 2,
+      "repetition": 12,
+      "scenario": "client-delay",
+      "seed": 2037
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r12",
+      "order_within_pair": 3,
+      "repetition": 12,
+      "scenario": "client-delay",
+      "seed": 2037
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r12",
+      "order_within_pair": 4,
+      "repetition": 12,
+      "scenario": "client-delay",
+      "seed": 2037
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r12",
+      "order_within_pair": 1,
+      "repetition": 12,
+      "scenario": "normal",
+      "seed": 2037
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r12",
+      "order_within_pair": 2,
+      "repetition": 12,
+      "scenario": "normal",
+      "seed": 2037
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r12",
+      "order_within_pair": 3,
+      "repetition": 12,
+      "scenario": "normal",
+      "seed": 2037
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r12",
+      "order_within_pair": 4,
+      "repetition": 12,
+      "scenario": "normal",
+      "seed": 2037
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r17",
+      "order_within_pair": 1,
+      "repetition": 17,
+      "scenario": "client-failure",
+      "seed": 2042
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r17",
+      "order_within_pair": 2,
+      "repetition": 17,
+      "scenario": "client-failure",
+      "seed": 2042
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r17",
+      "order_within_pair": 3,
+      "repetition": 17,
+      "scenario": "client-failure",
+      "seed": 2042
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r17",
+      "order_within_pair": 4,
+      "repetition": 17,
+      "scenario": "client-failure",
+      "seed": 2042
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r04",
+      "order_within_pair": 1,
+      "repetition": 4,
+      "scenario": "client-delay",
+      "seed": 2029
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r04",
+      "order_within_pair": 2,
+      "repetition": 4,
+      "scenario": "client-delay",
+      "seed": 2029
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r04",
+      "order_within_pair": 3,
+      "repetition": 4,
+      "scenario": "client-delay",
+      "seed": 2029
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r04",
+      "order_within_pair": 4,
+      "repetition": 4,
+      "scenario": "client-delay",
+      "seed": 2029
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r02",
+      "order_within_pair": 1,
+      "repetition": 2,
+      "scenario": "label-corruption",
+      "seed": 2027
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r02",
+      "order_within_pair": 2,
+      "repetition": 2,
+      "scenario": "label-corruption",
+      "seed": 2027
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r02",
+      "order_within_pair": 3,
+      "repetition": 2,
+      "scenario": "label-corruption",
+      "seed": 2027
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r02",
+      "order_within_pair": 4,
+      "repetition": 2,
+      "scenario": "label-corruption",
+      "seed": 2027
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r10",
+      "order_within_pair": 1,
+      "repetition": 10,
+      "scenario": "label-corruption",
+      "seed": 2035
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r10",
+      "order_within_pair": 2,
+      "repetition": 10,
+      "scenario": "label-corruption",
+      "seed": 2035
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r10",
+      "order_within_pair": 3,
+      "repetition": 10,
+      "scenario": "label-corruption",
+      "seed": 2035
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r10",
+      "order_within_pair": 4,
+      "repetition": 10,
+      "scenario": "label-corruption",
+      "seed": 2035
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r09",
+      "order_within_pair": 1,
+      "repetition": 9,
+      "scenario": "client-failure",
+      "seed": 2034
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r09",
+      "order_within_pair": 2,
+      "repetition": 9,
+      "scenario": "client-failure",
+      "seed": 2034
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r09",
+      "order_within_pair": 3,
+      "repetition": 9,
+      "scenario": "client-failure",
+      "seed": 2034
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r09",
+      "order_within_pair": 4,
+      "repetition": 9,
+      "scenario": "client-failure",
+      "seed": 2034
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r03",
+      "order_within_pair": 1,
+      "repetition": 3,
+      "scenario": "normal",
+      "seed": 2028
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r03",
+      "order_within_pair": 2,
+      "repetition": 3,
+      "scenario": "normal",
+      "seed": 2028
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r03",
+      "order_within_pair": 3,
+      "repetition": 3,
+      "scenario": "normal",
+      "seed": 2028
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r03",
+      "order_within_pair": 4,
+      "repetition": 3,
+      "scenario": "normal",
+      "seed": 2028
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r08",
+      "order_within_pair": 1,
+      "repetition": 8,
+      "scenario": "label-corruption",
+      "seed": 2033
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r08",
+      "order_within_pair": 2,
+      "repetition": 8,
+      "scenario": "label-corruption",
+      "seed": 2033
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r08",
+      "order_within_pair": 3,
+      "repetition": 8,
+      "scenario": "label-corruption",
+      "seed": 2033
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r08",
+      "order_within_pair": 4,
+      "repetition": 8,
+      "scenario": "label-corruption",
+      "seed": 2033
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r13",
+      "order_within_pair": 1,
+      "repetition": 13,
+      "scenario": "label-corruption",
+      "seed": 2038
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r13",
+      "order_within_pair": 2,
+      "repetition": 13,
+      "scenario": "label-corruption",
+      "seed": 2038
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r13",
+      "order_within_pair": 3,
+      "repetition": 13,
+      "scenario": "label-corruption",
+      "seed": 2038
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r13",
+      "order_within_pair": 4,
+      "repetition": 13,
+      "scenario": "label-corruption",
+      "seed": 2038
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r08",
+      "order_within_pair": 1,
+      "repetition": 8,
+      "scenario": "client-failure",
+      "seed": 2033
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r08",
+      "order_within_pair": 2,
+      "repetition": 8,
+      "scenario": "client-failure",
+      "seed": 2033
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r08",
+      "order_within_pair": 3,
+      "repetition": 8,
+      "scenario": "client-failure",
+      "seed": 2033
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r08",
+      "order_within_pair": 4,
+      "repetition": 8,
+      "scenario": "client-failure",
+      "seed": 2033
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r07",
+      "order_within_pair": 1,
+      "repetition": 7,
+      "scenario": "client-delay",
+      "seed": 2032
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r07",
+      "order_within_pair": 2,
+      "repetition": 7,
+      "scenario": "client-delay",
+      "seed": 2032
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r07",
+      "order_within_pair": 3,
+      "repetition": 7,
+      "scenario": "client-delay",
+      "seed": 2032
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r07",
+      "order_within_pair": 4,
+      "repetition": 7,
+      "scenario": "client-delay",
+      "seed": 2032
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r08",
+      "order_within_pair": 1,
+      "repetition": 8,
+      "scenario": "normal",
+      "seed": 2033
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r08",
+      "order_within_pair": 2,
+      "repetition": 8,
+      "scenario": "normal",
+      "seed": 2033
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r08",
+      "order_within_pair": 3,
+      "repetition": 8,
+      "scenario": "normal",
+      "seed": 2033
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r08",
+      "order_within_pair": 4,
+      "repetition": 8,
+      "scenario": "normal",
+      "seed": 2033
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r10",
+      "order_within_pair": 1,
+      "repetition": 10,
+      "scenario": "client-failure",
+      "seed": 2035
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r10",
+      "order_within_pair": 2,
+      "repetition": 10,
+      "scenario": "client-failure",
+      "seed": 2035
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r10",
+      "order_within_pair": 3,
+      "repetition": 10,
+      "scenario": "client-failure",
+      "seed": 2035
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r10",
+      "order_within_pair": 4,
+      "repetition": 10,
+      "scenario": "client-failure",
+      "seed": 2035
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r05",
+      "order_within_pair": 1,
+      "repetition": 5,
+      "scenario": "label-corruption",
+      "seed": 2030
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r05",
+      "order_within_pair": 2,
+      "repetition": 5,
+      "scenario": "label-corruption",
+      "seed": 2030
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r05",
+      "order_within_pair": 3,
+      "repetition": 5,
+      "scenario": "label-corruption",
+      "seed": 2030
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r05",
+      "order_within_pair": 4,
+      "repetition": 5,
+      "scenario": "label-corruption",
+      "seed": 2030
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r02",
+      "order_within_pair": 1,
+      "repetition": 2,
+      "scenario": "normal",
+      "seed": 2027
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r02",
+      "order_within_pair": 2,
+      "repetition": 2,
+      "scenario": "normal",
+      "seed": 2027
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r02",
+      "order_within_pair": 3,
+      "repetition": 2,
+      "scenario": "normal",
+      "seed": 2027
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r02",
+      "order_within_pair": 4,
+      "repetition": 2,
+      "scenario": "normal",
+      "seed": 2027
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r20",
+      "order_within_pair": 1,
+      "repetition": 20,
+      "scenario": "normal",
+      "seed": 2045
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r20",
+      "order_within_pair": 2,
+      "repetition": 20,
+      "scenario": "normal",
+      "seed": 2045
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r20",
+      "order_within_pair": 3,
+      "repetition": 20,
+      "scenario": "normal",
+      "seed": 2045
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r20",
+      "order_within_pair": 4,
+      "repetition": 20,
+      "scenario": "normal",
+      "seed": 2045
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r06",
+      "order_within_pair": 1,
+      "repetition": 6,
+      "scenario": "client-failure",
+      "seed": 2031
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r06",
+      "order_within_pair": 2,
+      "repetition": 6,
+      "scenario": "client-failure",
+      "seed": 2031
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r06",
+      "order_within_pair": 3,
+      "repetition": 6,
+      "scenario": "client-failure",
+      "seed": 2031
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r06",
+      "order_within_pair": 4,
+      "repetition": 6,
+      "scenario": "client-failure",
+      "seed": 2031
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r04",
+      "order_within_pair": 1,
+      "repetition": 4,
+      "scenario": "normal",
+      "seed": 2029
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r04",
+      "order_within_pair": 2,
+      "repetition": 4,
+      "scenario": "normal",
+      "seed": 2029
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r04",
+      "order_within_pair": 3,
+      "repetition": 4,
+      "scenario": "normal",
+      "seed": 2029
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r04",
+      "order_within_pair": 4,
+      "repetition": 4,
+      "scenario": "normal",
+      "seed": 2029
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r02",
+      "order_within_pair": 1,
+      "repetition": 2,
+      "scenario": "client-failure",
+      "seed": 2027
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r02",
+      "order_within_pair": 2,
+      "repetition": 2,
+      "scenario": "client-failure",
+      "seed": 2027
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r02",
+      "order_within_pair": 3,
+      "repetition": 2,
+      "scenario": "client-failure",
+      "seed": 2027
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r02",
+      "order_within_pair": 4,
+      "repetition": 2,
+      "scenario": "client-failure",
+      "seed": 2027
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r09",
+      "order_within_pair": 1,
+      "repetition": 9,
+      "scenario": "label-corruption",
+      "seed": 2034
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r09",
+      "order_within_pair": 2,
+      "repetition": 9,
+      "scenario": "label-corruption",
+      "seed": 2034
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r09",
+      "order_within_pair": 3,
+      "repetition": 9,
+      "scenario": "label-corruption",
+      "seed": 2034
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r09",
+      "order_within_pair": 4,
+      "repetition": 9,
+      "scenario": "label-corruption",
+      "seed": 2034
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r02",
+      "order_within_pair": 1,
+      "repetition": 2,
+      "scenario": "client-delay",
+      "seed": 2027
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r02",
+      "order_within_pair": 2,
+      "repetition": 2,
+      "scenario": "client-delay",
+      "seed": 2027
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r02",
+      "order_within_pair": 3,
+      "repetition": 2,
+      "scenario": "client-delay",
+      "seed": 2027
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r02",
+      "order_within_pair": 4,
+      "repetition": 2,
+      "scenario": "client-delay",
+      "seed": 2027
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r11",
+      "order_within_pair": 1,
+      "repetition": 11,
+      "scenario": "client-failure",
+      "seed": 2036
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r11",
+      "order_within_pair": 2,
+      "repetition": 11,
+      "scenario": "client-failure",
+      "seed": 2036
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r11",
+      "order_within_pair": 3,
+      "repetition": 11,
+      "scenario": "client-failure",
+      "seed": 2036
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r11",
+      "order_within_pair": 4,
+      "repetition": 11,
+      "scenario": "client-failure",
+      "seed": 2036
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r18",
+      "order_within_pair": 1,
+      "repetition": 18,
+      "scenario": "client-delay",
+      "seed": 2043
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r18",
+      "order_within_pair": 2,
+      "repetition": 18,
+      "scenario": "client-delay",
+      "seed": 2043
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r18",
+      "order_within_pair": 3,
+      "repetition": 18,
+      "scenario": "client-delay",
+      "seed": 2043
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r18",
+      "order_within_pair": 4,
+      "repetition": 18,
+      "scenario": "client-delay",
+      "seed": 2043
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r05",
+      "order_within_pair": 1,
+      "repetition": 5,
+      "scenario": "normal",
+      "seed": 2030
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r05",
+      "order_within_pair": 2,
+      "repetition": 5,
+      "scenario": "normal",
+      "seed": 2030
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r05",
+      "order_within_pair": 3,
+      "repetition": 5,
+      "scenario": "normal",
+      "seed": 2030
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r05",
+      "order_within_pair": 4,
+      "repetition": 5,
+      "scenario": "normal",
+      "seed": 2030
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r07",
+      "order_within_pair": 1,
+      "repetition": 7,
+      "scenario": "label-corruption",
+      "seed": 2032
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r07",
+      "order_within_pair": 2,
+      "repetition": 7,
+      "scenario": "label-corruption",
+      "seed": 2032
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r07",
+      "order_within_pair": 3,
+      "repetition": 7,
+      "scenario": "label-corruption",
+      "seed": 2032
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r07",
+      "order_within_pair": 4,
+      "repetition": 7,
+      "scenario": "label-corruption",
+      "seed": 2032
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r19",
+      "order_within_pair": 1,
+      "repetition": 19,
+      "scenario": "client-failure",
+      "seed": 2044
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r19",
+      "order_within_pair": 2,
+      "repetition": 19,
+      "scenario": "client-failure",
+      "seed": 2044
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r19",
+      "order_within_pair": 3,
+      "repetition": 19,
+      "scenario": "client-failure",
+      "seed": 2044
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r19",
+      "order_within_pair": 4,
+      "repetition": 19,
+      "scenario": "client-failure",
+      "seed": 2044
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r13",
+      "order_within_pair": 1,
+      "repetition": 13,
+      "scenario": "normal",
+      "seed": 2038
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r13",
+      "order_within_pair": 2,
+      "repetition": 13,
+      "scenario": "normal",
+      "seed": 2038
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r13",
+      "order_within_pair": 3,
+      "repetition": 13,
+      "scenario": "normal",
+      "seed": 2038
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r13",
+      "order_within_pair": 4,
+      "repetition": 13,
+      "scenario": "normal",
+      "seed": 2038
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r14",
+      "order_within_pair": 1,
+      "repetition": 14,
+      "scenario": "client-delay",
+      "seed": 2039
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r14",
+      "order_within_pair": 2,
+      "repetition": 14,
+      "scenario": "client-delay",
+      "seed": 2039
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r14",
+      "order_within_pair": 3,
+      "repetition": 14,
+      "scenario": "client-delay",
+      "seed": 2039
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r14",
+      "order_within_pair": 4,
+      "repetition": 14,
+      "scenario": "client-delay",
+      "seed": 2039
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r05",
+      "order_within_pair": 1,
+      "repetition": 5,
+      "scenario": "client-failure",
+      "seed": 2030
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r05",
+      "order_within_pair": 2,
+      "repetition": 5,
+      "scenario": "client-failure",
+      "seed": 2030
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r05",
+      "order_within_pair": 3,
+      "repetition": 5,
+      "scenario": "client-failure",
+      "seed": 2030
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r05",
+      "order_within_pair": 4,
+      "repetition": 5,
+      "scenario": "client-failure",
+      "seed": 2030
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r15",
+      "order_within_pair": 1,
+      "repetition": 15,
+      "scenario": "client-failure",
+      "seed": 2040
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r15",
+      "order_within_pair": 2,
+      "repetition": 15,
+      "scenario": "client-failure",
+      "seed": 2040
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r15",
+      "order_within_pair": 3,
+      "repetition": 15,
+      "scenario": "client-failure",
+      "seed": 2040
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r15",
+      "order_within_pair": 4,
+      "repetition": 15,
+      "scenario": "client-failure",
+      "seed": 2040
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r05",
+      "order_within_pair": 1,
+      "repetition": 5,
+      "scenario": "client-delay",
+      "seed": 2030
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r05",
+      "order_within_pair": 2,
+      "repetition": 5,
+      "scenario": "client-delay",
+      "seed": 2030
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r05",
+      "order_within_pair": 3,
+      "repetition": 5,
+      "scenario": "client-delay",
+      "seed": 2030
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r05",
+      "order_within_pair": 4,
+      "repetition": 5,
+      "scenario": "client-delay",
+      "seed": 2030
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r17",
+      "order_within_pair": 1,
+      "repetition": 17,
+      "scenario": "normal",
+      "seed": 2042
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r17",
+      "order_within_pair": 2,
+      "repetition": 17,
+      "scenario": "normal",
+      "seed": 2042
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r17",
+      "order_within_pair": 3,
+      "repetition": 17,
+      "scenario": "normal",
+      "seed": 2042
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r17",
+      "order_within_pair": 4,
+      "repetition": 17,
+      "scenario": "normal",
+      "seed": 2042
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r15",
+      "order_within_pair": 1,
+      "repetition": 15,
+      "scenario": "normal",
+      "seed": 2040
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r15",
+      "order_within_pair": 2,
+      "repetition": 15,
+      "scenario": "normal",
+      "seed": 2040
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r15",
+      "order_within_pair": 3,
+      "repetition": 15,
+      "scenario": "normal",
+      "seed": 2040
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r15",
+      "order_within_pair": 4,
+      "repetition": 15,
+      "scenario": "normal",
+      "seed": 2040
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r10",
+      "order_within_pair": 1,
+      "repetition": 10,
+      "scenario": "client-delay",
+      "seed": 2035
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r10",
+      "order_within_pair": 2,
+      "repetition": 10,
+      "scenario": "client-delay",
+      "seed": 2035
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r10",
+      "order_within_pair": 3,
+      "repetition": 10,
+      "scenario": "client-delay",
+      "seed": 2035
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r10",
+      "order_within_pair": 4,
+      "repetition": 10,
+      "scenario": "client-delay",
+      "seed": 2035
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r06",
+      "order_within_pair": 1,
+      "repetition": 6,
+      "scenario": "client-delay",
+      "seed": 2031
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r06",
+      "order_within_pair": 2,
+      "repetition": 6,
+      "scenario": "client-delay",
+      "seed": 2031
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r06",
+      "order_within_pair": 3,
+      "repetition": 6,
+      "scenario": "client-delay",
+      "seed": 2031
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r06",
+      "order_within_pair": 4,
+      "repetition": 6,
+      "scenario": "client-delay",
+      "seed": 2031
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r12",
+      "order_within_pair": 1,
+      "repetition": 12,
+      "scenario": "client-failure",
+      "seed": 2037
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r12",
+      "order_within_pair": 2,
+      "repetition": 12,
+      "scenario": "client-failure",
+      "seed": 2037
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r12",
+      "order_within_pair": 3,
+      "repetition": 12,
+      "scenario": "client-failure",
+      "seed": 2037
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r12",
+      "order_within_pair": 4,
+      "repetition": 12,
+      "scenario": "client-failure",
+      "seed": 2037
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r09",
+      "order_within_pair": 1,
+      "repetition": 9,
+      "scenario": "client-delay",
+      "seed": 2034
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r09",
+      "order_within_pair": 2,
+      "repetition": 9,
+      "scenario": "client-delay",
+      "seed": 2034
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r09",
+      "order_within_pair": 3,
+      "repetition": 9,
+      "scenario": "client-delay",
+      "seed": 2034
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r09",
+      "order_within_pair": 4,
+      "repetition": 9,
+      "scenario": "client-delay",
+      "seed": 2034
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r14",
+      "order_within_pair": 1,
+      "repetition": 14,
+      "scenario": "label-corruption",
+      "seed": 2039
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r14",
+      "order_within_pair": 2,
+      "repetition": 14,
+      "scenario": "label-corruption",
+      "seed": 2039
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r14",
+      "order_within_pair": 3,
+      "repetition": 14,
+      "scenario": "label-corruption",
+      "seed": 2039
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r14",
+      "order_within_pair": 4,
+      "repetition": 14,
+      "scenario": "label-corruption",
+      "seed": 2039
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r20",
+      "order_within_pair": 1,
+      "repetition": 20,
+      "scenario": "client-failure",
+      "seed": 2045
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r20",
+      "order_within_pair": 2,
+      "repetition": 20,
+      "scenario": "client-failure",
+      "seed": 2045
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r20",
+      "order_within_pair": 3,
+      "repetition": 20,
+      "scenario": "client-failure",
+      "seed": 2045
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r20",
+      "order_within_pair": 4,
+      "repetition": 20,
+      "scenario": "client-failure",
+      "seed": 2045
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-label-corruption-r19",
+      "order_within_pair": 1,
+      "repetition": 19,
+      "scenario": "label-corruption",
+      "seed": 2044
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-label-corruption-r19",
+      "order_within_pair": 2,
+      "repetition": 19,
+      "scenario": "label-corruption",
+      "seed": 2044
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-label-corruption-r19",
+      "order_within_pair": 3,
+      "repetition": 19,
+      "scenario": "label-corruption",
+      "seed": 2044
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-label-corruption-r19",
+      "order_within_pair": 4,
+      "repetition": 19,
+      "scenario": "label-corruption",
+      "seed": 2044
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-normal-r14",
+      "order_within_pair": 1,
+      "repetition": 14,
+      "scenario": "normal",
+      "seed": 2039
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-normal-r14",
+      "order_within_pair": 2,
+      "repetition": 14,
+      "scenario": "normal",
+      "seed": 2039
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-normal-r14",
+      "order_within_pair": 3,
+      "repetition": 14,
+      "scenario": "normal",
+      "seed": 2039
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-normal-r14",
+      "order_within_pair": 4,
+      "repetition": 14,
+      "scenario": "normal",
+      "seed": 2039
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-failure-r13",
+      "order_within_pair": 1,
+      "repetition": 13,
+      "scenario": "client-failure",
+      "seed": 2038
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-failure-r13",
+      "order_within_pair": 2,
+      "repetition": 13,
+      "scenario": "client-failure",
+      "seed": 2038
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-failure-r13",
+      "order_within_pair": 3,
+      "repetition": 13,
+      "scenario": "client-failure",
+      "seed": 2038
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-failure-r13",
+      "order_within_pair": 4,
+      "repetition": 13,
+      "scenario": "client-failure",
+      "seed": 2038
+    },
+    {
+      "condition": "C2",
+      "experiment_id": "flower-observability-v1-C2-client-delay-r19",
+      "order_within_pair": 1,
+      "repetition": 19,
+      "scenario": "client-delay",
+      "seed": 2044
+    },
+    {
+      "condition": "C0",
+      "experiment_id": "flower-observability-v1-C0-client-delay-r19",
+      "order_within_pair": 2,
+      "repetition": 19,
+      "scenario": "client-delay",
+      "seed": 2044
+    },
+    {
+      "condition": "C3",
+      "experiment_id": "flower-observability-v1-C3-client-delay-r19",
+      "order_within_pair": 3,
+      "repetition": 19,
+      "scenario": "client-delay",
+      "seed": 2044
+    },
+    {
+      "condition": "C1",
+      "experiment_id": "flower-observability-v1-C1-client-delay-r19",
+      "order_within_pair": 4,
+      "repetition": 19,
+      "scenario": "client-delay",
+      "seed": 2044
+    }
+  ],
+  "randomization": {
+    "algorithm": "sort scenario/repetition pairs by SHA-256(seed_base:scenario:repetition:pair); sort conditions within each pair by SHA-256(seed_base:scenario:repetition:condition)",
+    "pairing": "same scenario and repetition share a seed across C0-C3",
+    "seed": 2026
+  },
+  "schema_version": 1
+}

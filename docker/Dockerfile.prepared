@@ -1,0 +1,21 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+USER root
+COPY --chown=app:app fl-app/bake-deps.txt /tmp/bake-deps.txt
+USER app
+ARG TORCH_BACKEND=cu128
+RUN case "$TORCH_BACKEND" in \
+      cpu) pip install --user --no-cache-dir --no-deps \
+        --index-url https://download.pytorch.org/whl/cpu \
+        'torch==2.11.0+cpu' 'torchvision==0.26.0+cpu' ;; \
+      cu128) ;; \
+      *) echo "TORCH_BACKEND must be cpu or cu128" >&2; exit 1 ;; \
+    esac \
+    && pip install --user --no-cache-dir -r /tmp/bake-deps.txt \
+    && rm /tmp/bake-deps.txt
+RUN TORCH_BACKEND="$TORCH_BACKEND" python3 -c "import os, torch, torchvision, flwr_datasets, opentelemetry.sdk; import opentelemetry.exporter.otlp.proto.http.metric_exporter; backend = os.environ['TORCH_BACKEND']; assert torch.__version__ == '2.11.0+' + backend; assert torchvision.__version__ == '0.26.0+' + backend; assert torch.version.cuda == (None if backend == 'cpu' else '12.8')"
+
+ARG BASE_IMAGE_ID
+LABEL mentishub.runtime-dependency-installation="false" \
+      mentishub.prepared-base-image-id=${BASE_IMAGE_ID}

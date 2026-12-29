@@ -21,32 +21,40 @@ RUN useradd -m -u 49999 -s /bin/bash app
 
 WORKDIR /app
 
-COPY --chown=app:app ../flower/framework/ /app/flower-framework/
+COPY --chown=app:app flower/framework/ /app/flower-framework/
 
 RUN chown -R app:app /app
 
 USER app
 ENV HOME=/app
-
+ARG TORCH_BACKEND=cpu
+ARG RUNTIME_DEPENDENCY_INSTALLATION=true
+LABEL mentishub.runtime-dependency-installation=${RUNTIME_DEPENDENCY_INSTALLATION}
+ENV UV_TORCH_BACKEND=${TORCH_BACKEND}
+ENV UV_CACHE_DIR=/tmp/uv-cache
 WORKDIR /app/flower-framework
 RUN rm -rf .venv && pip install --user --no-cache-dir -e .
 
 USER root
 
 COPY --chown=app:app fl-app/docker/scripts/*.sh /usr/local/bin/
+COPY --chown=app:app fl-app/bake-deps.txt /tmp/bake-deps.txt
+
+RUN pip install --no-cache-dir \
+    --index-url "https://download.pytorch.org/whl/${TORCH_BACKEND}" \
+    torch==2.11.0 torchvision==0.26.0 && \
+    pip install --no-cache-dir -r /tmp/bake-deps.txt && rm /tmp/bake-deps.txt
 
 RUN chmod +x /usr/local/bin/*.sh && \
-    mkdir -p /app/certs && \
+    mkdir -p /app/certs /app/.cache/uv && \
     mkdir -p /app/.flwr/apps && \
     mkdir -p /app/.flwr/state && \
-    chown -R app:app /app/certs && \
-    chown -R app:app /app/.flwr && \
+    chown -R app:app /app/certs /app/.cache /app/.flwr && \
     chmod -R 755 /app/.flwr
 
 USER app
 
-ENV HOME=/app \
-    PATH="/app/.local/bin:${PATH}" \
+ENV PATH="/app/.local/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 

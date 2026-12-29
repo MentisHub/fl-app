@@ -123,6 +123,8 @@ celerybeat.pid
 # Environments
 .env
 .venv
+experiments/inventory.toml
+experiments/manifest-fragments/
 env/
 venv/
 ENV/

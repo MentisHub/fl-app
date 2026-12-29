@@ -1,0 +1,21 @@
+[ssh]
+# Dedicated experiment key, never a password.
+identity_file = "~/.ssh/mentishub_experiment"
+known_hosts_file = "~/.ssh/known_hosts"
+
+[nodes.lab-a-01]
+host = "192.0.2.10"
+user = "experiment"
+port = 22
+# For Windows OpenSSH hosts that run Docker in WSL, set the distribution name.
+# Commands are dispatched with `wsl.exe ... -u root`; leave unset for native Linux.
+# wsl_distribution = "Ubuntu-24.04"
+workdir = "/opt/mentishub/fl-app"
+# This file exists only on the node and contains its PSK and certificate volume.
+environment_file = "/etc/mentishub/supernode.env"
+
+[nodes.lab-a-01.images]
+# Replace each placeholder with the full image ID from this node's Docker daemon.
+native = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+observability = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+

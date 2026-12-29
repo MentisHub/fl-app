@@ -11,10 +11,13 @@ from flwr.common import (
 from flwr.server import ServerApp, ServerAppComponents, ServerConfig
 from flwr.server.client_proxy import ClientProxy
 from flwr.server.strategy import FedAvg
+import torch
 
+from .experiment import ExperimentConfig
 from .task import DEVICE, Net
 from .telemetry import (
     MetricsTimer,
+    record_node_profile,
     server_aggregated_accuracy,
     server_aggregated_eval_loss,
     server_aggregated_train_loss,
@@ -22,9 +25,10 @@ from .telemetry import (
     server_round_current,
     server_round_duration,
     server_train_examples_total,
+    set_metrics_enabled,
     set_metrics_context,
+    set_metrics_scope,
 )
-
 
 class TelemetryFedAvg(FedAvg):
     def __init__(self, **kwargs: object) -> None:
@@ -37,6 +41,7 @@ class TelemetryFedAvg(FedAvg):
         results: List[Tuple[ClientProxy, FitRes]],
         failures: List[Union[Tuple[ClientProxy, FitRes], BaseException]],
     ) -> Tuple[Optional[Parameters], dict[str, Scalar]]:
+        set_metrics_scope(server_round, "fit")
         if self._round_timer is None:
             self._round_timer = MetricsTimer(server_round_duration)
             self._round_timer.__enter__()
@@ -62,6 +67,7 @@ class TelemetryFedAvg(FedAvg):
         results: List,
         failures: List,
     ) -> Tuple[Optional[float], dict[str, Scalar]]:
+        set_metrics_scope(server_round, "evaluate")
         server_eval_examples_total.add(sum(r.num_examples for _, r in results))
 
         if results:
@@ -80,6 +86,7 @@ class TelemetryFedAvg(FedAvg):
         result = super().aggregate_evaluate(server_round, results, failures)
 
         if self._round_timer is not None:
+            set_metrics_scope(server_round, "round")
             self._round_timer.__exit__(None, None, None)
             self._round_timer = None
 
@@ -103,10 +110,26 @@ def _fit_weighted_average(metrics: List[Tuple[int, Metrics]]) -> Metrics:
     return result
 
 
+def _round_config(server_round: int) -> dict[str, Scalar]:
+    return {"server-round": server_round}
+
+
 def server_fn(context: Context) -> ServerAppComponents:
     cfg = context.run_config
-    set_metrics_context({"run_id": str(context.run_id)})
+    experiment = ExperimentConfig.from_run_config(cfg)
     num_rounds = int(cfg["num-rounds"])
+    torch.manual_seed(experiment.seed)
+    set_metrics_enabled(experiment.metrics_enabled)
+    set_metrics_context(
+        {
+            "run_id": str(context.run_id),
+            "flower_run_id": str(context.run_id),
+            **experiment.telemetry_attributes(),
+        }
+    )
+    # Server-side host resources: same profile signal as clients, so the
+    # coordinator is observable even though no standalone agent runs there.
+    record_node_profile()
 
     net = Net().to(DEVICE)
     initial_params = ndarrays_to_parameters(
@@ -119,11 +142,15 @@ def server_fn(context: Context) -> ServerAppComponents:
         min_fit_clients=int(cfg["min-fit-clients"]),
         min_evaluate_clients=int(cfg["min-evaluate-clients"]),
         min_available_clients=int(cfg["min-available-clients"]),
+        on_fit_config_fn=_round_config,
+        on_evaluate_config_fn=_round_config,
         fit_metrics_aggregation_fn=_fit_weighted_average,
         evaluate_metrics_aggregation_fn=_weighted_average,
         initial_parameters=initial_params,
     )
-    return ServerAppComponents(strategy=strategy, config=ServerConfig(num_rounds=num_rounds))
+    return ServerAppComponents(
+        strategy=strategy, config=ServerConfig(num_rounds=num_rounds)
+    )
 
 
 app = ServerApp(server_fn=server_fn)
